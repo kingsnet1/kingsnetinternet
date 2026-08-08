@@ -51,7 +51,7 @@ export async function sendVoucherForSubscription(subscriptionId: string): Promis
     subscriptionId: sub.id,
     customerId: sub.customer_id,
     phone: customer.phone,
-    message: voucherMessage(customer.name, sub.voucher_code, sub.expiry_date),
+    message: voucherMessage(customer.name, sub.voucher_code, sub.expiry_date as string),
     kind: "voucher",
   });
 }
