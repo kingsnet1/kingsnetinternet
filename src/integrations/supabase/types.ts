@@ -14,7 +14,131 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      customers: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          phone: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          phone: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sms_logs: {
+        Row: {
+          created_at: string
+          customer_id: string | null
+          id: string
+          kind: string
+          message: string
+          phone: string
+          provider: string | null
+          provider_response: string | null
+          status: string
+          subscription_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          kind?: string
+          message: string
+          phone: string
+          provider?: string | null
+          provider_response?: string | null
+          status?: string
+          subscription_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          kind?: string
+          message?: string
+          phone?: string
+          provider?: string | null
+          provider_response?: string | null
+          status?: string
+          subscription_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sms_logs_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sms_logs_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscriptions: {
+        Row: {
+          cancelled: boolean
+          created_at: string
+          customer_id: string
+          duration_days: number
+          expiry_date: string | null
+          id: string
+          start_date: string
+          updated_at: string
+          voucher_code: string
+        }
+        Insert: {
+          cancelled?: boolean
+          created_at?: string
+          customer_id: string
+          duration_days?: number
+          expiry_date?: string | null
+          id?: string
+          start_date: string
+          updated_at?: string
+          voucher_code: string
+        }
+        Update: {
+          cancelled?: boolean
+          created_at?: string
+          customer_id?: string
+          duration_days?: number
+          expiry_date?: string | null
+          id?: string
+          start_date?: string
+          updated_at?: string
+          voucher_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
