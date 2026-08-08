@@ -1,0 +1,141 @@
+import { useState } from "react";
+import { Check, Copy, Phone, RefreshCw, Send } from "lucide-react";
+import { toast } from "sonner";
+import { sendVoucherSms } from "@/lib/sms.functions";
+import {
+  daysRemaining,
+  formatDate,
+  statusLabel,
+  subscriptionStatus,
+  type Customer,
+  type Subscription,
+} from "@/lib/subscriptions";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+
+const statusStyles: Record<string, string> = {
+  active: "bg-success text-success-foreground",
+  expiring: "bg-warning text-warning-foreground",
+  expired: "bg-destructive text-destructive-foreground",
+  cancelled: "bg-muted text-muted-foreground",
+};
+
+function CopyVoucher({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        await navigator.clipboard.writeText(code);
+        setCopied(true);
+        toast.success("Voucher copied");
+        setTimeout(() => setCopied(false), 1500);
+      }}
+      className="inline-flex items-center gap-2 rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-sm font-semibold tracking-widest transition-colors hover:bg-secondary"
+      aria-label={`Copy voucher ${code}`}
+    >
+      {code}
+      {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+    </button>
+  );
+}
+
+export function SubscriberCard({
+  customer,
+  subscriptions,
+  onRenew,
+  onChanged,
+}: {
+  customer: Customer;
+  subscriptions: Subscription[];
+  onRenew: () => void;
+  onChanged: () => void;
+}) {
+  const [sending, setSending] = useState(false);
+  const sorted = [...subscriptions].sort((a, b) => b.start_date.localeCompare(a.start_date));
+  const current = sorted[0];
+  const history = sorted.slice(1);
+
+  if (!current) return null;
+  const status = subscriptionStatus(current);
+  const remaining = daysRemaining(current.expiry_date);
+
+  async function resend() {
+    if (!current) return;
+    setSending(true);
+    const result = await sendVoucherSms({ data: { subscriptionId: current.id } });
+    if (result.ok) toast.success(`Voucher re-sent via ${result.provider}.`);
+    else toast.error(`Not sent: ${result.response}`);
+    setSending(false);
+    onChanged();
+  }
+
+  return (
+    <Card className="overflow-hidden p-0">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border p-5">
+        <div className="space-y-1">
+          <h3 className="text-lg font-semibold">{customer.name}</h3>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <Phone className="size-3.5" /> {customer.phone}
+          </p>
+        </div>
+        <Badge className={statusStyles[status]}>{statusLabel(status)}</Badge>
+      </div>
+
+      <dl className="grid gap-4 p-5 sm:grid-cols-4">
+        <div>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Voucher</dt>
+          <dd className="mt-1">
+            <CopyVoucher code={current.voucher_code} />
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Start date</dt>
+          <dd className="mt-1.5 text-sm font-medium">{formatDate(current.start_date)}</dd>
+        </div>
+        <div>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Expiry date</dt>
+          <dd className="mt-1.5 text-sm font-medium">{formatDate(current.expiry_date)}</dd>
+        </div>
+        <div>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Days remaining</dt>
+          <dd className="mt-1.5 text-sm font-medium">
+            {remaining >= 0 ? `${remaining} days` : `Expired ${Math.abs(remaining)} days ago`}
+          </dd>
+        </div>
+      </dl>
+
+      {history.length > 0 && (
+        <div className="border-t border-border px-5 py-4">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Voucher history
+          </p>
+          <div className="space-y-1.5">
+            {history.map((sub) => (
+              <div
+                key={sub.id}
+                className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground"
+              >
+                <span className="font-mono font-medium text-foreground">{sub.voucher_code}</span>
+                <span>
+                  {formatDate(sub.start_date)} → {formatDate(sub.expiry_date)}
+                </span>
+                <span>{statusLabel(subscriptionStatus(sub))}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2 border-t border-border bg-muted/40 px-5 py-3">
+        <Button size="sm" onClick={onRenew}>
+          <RefreshCw className="size-4" /> Record renewal
+        </Button>
+        <Button size="sm" variant="outline" onClick={resend} disabled={sending}>
+          <Send className="size-4" /> {sending ? "Sending…" : "Resend voucher SMS"}
+        </Button>
+      </div>
+    </Card>
+  );
+}
