@@ -6,6 +6,8 @@ import { DEFAULT_DURATION_DAYS, addDays, formatDate, toISODate } from "@/lib/sub
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+
 import {
   Dialog,
   DialogContent,
@@ -20,31 +22,38 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   /** When renewing, the customer is fixed. */
   existing?: { id: string; name: string; phone: string } | null;
+  /** Unused voucher codes available for automatic assignment. */
+  stock?: { id: string; code: string }[];
   onSaved: () => void;
 };
 
-export function SubscriberDialog({ open, onOpenChange, existing, onSaved }: Props) {
+export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onSaved }: Props) {
   const [name, setName] = useState(existing?.name ?? "");
   const [phone, setPhone] = useState(existing?.phone ?? "");
   const [voucher, setVoucher] = useState("");
+  const [useStock, setUseStock] = useState(true);
   const [startDate, setStartDate] = useState(toISODate(new Date()));
   const [duration, setDuration] = useState(String(DEFAULT_DURATION_DAYS));
   const [saving, setSaving] = useState(false);
 
   const days = Number(duration) || DEFAULT_DURATION_DAYS;
   const expiry = addDays(startDate, days);
+  const nextInStock = stock[0];
+  const autoAssign = useStock && !!nextInStock;
 
   function reset() {
     setName(existing?.name ?? "");
     setPhone(existing?.phone ?? "");
     setVoucher("");
+    setUseStock(true);
     setStartDate(toISODate(new Date()));
     setDuration(String(DEFAULT_DURATION_DAYS));
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || !voucher.trim()) {
+    const code = autoAssign ? nextInStock!.code : voucher.trim();
+    if (!name.trim() || !phone.trim() || !code) {
       toast.error("Name, phone number and voucher code are all required.");
       return;
     }
@@ -77,13 +86,27 @@ export function SubscriberDialog({ open, onOpenChange, existing, onSaved }: Prop
         .from("subscriptions")
         .insert({
           customer_id: customerId!,
-          voucher_code: voucher.trim(),
+          voucher_code: code,
           start_date: startDate,
           duration_days: days,
         })
         .select("id")
         .single();
       if (subError) throw subError;
+
+      if (autoAssign) {
+        await supabase
+          .from("voucher_stock")
+          .update({ used: true, subscription_id: sub.id, assigned_at: new Date().toISOString() })
+          .eq("id", nextInStock!.id);
+      } else {
+        // Mark a manually typed code as used if it happens to be in stock.
+        await supabase
+          .from("voucher_stock")
+          .update({ used: true, subscription_id: sub.id, assigned_at: new Date().toISOString() })
+          .eq("code", code)
+          .eq("used", false);
+      }
 
       toast.success("Subscription saved. Sending voucher by SMS…");
       onOpenChange(false);
@@ -100,6 +123,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, onSaved }: Prop
       setSaving(false);
     }
   }
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -139,16 +163,41 @@ export function SubscriberDialog({ open, onOpenChange, existing, onSaved }: Prop
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="voucher">WiFi voucher / access code</Label>
-            <Input
-              id="voucher"
-              value={voucher}
-              onChange={(e) => setVoucher(e.target.value.toUpperCase())}
-              placeholder="ABC123456"
-              maxLength={64}
-              className="font-mono tracking-widest"
-            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor="voucher">WiFi voucher / access code</Label>
+              {nextInStock && (
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Checkbox
+                    checked={useStock}
+                    onCheckedChange={(v) => setUseStock(v === true)}
+                    aria-label="Assign next voucher from stock"
+                  />
+                  Assign automatically from stock ({stock.length} available)
+                </label>
+              )}
+            </div>
+            {autoAssign ? (
+              <p className="rounded-md border border-border bg-muted px-3 py-2 font-mono text-sm tracking-widest">
+                {nextInStock!.code}
+              </p>
+            ) : (
+              <Input
+                id="voucher"
+                value={voucher}
+                onChange={(e) => setVoucher(e.target.value.toUpperCase())}
+                placeholder="ABC123456"
+                maxLength={64}
+                className="font-mono tracking-widest"
+              />
+            )}
+            {!nextInStock && (
+              <p className="text-xs text-muted-foreground">
+                No vouchers in stock — add some on the Voucher stock tab to have them assigned
+                automatically.
+              </p>
+            )}
           </div>
+
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">

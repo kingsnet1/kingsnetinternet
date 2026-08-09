@@ -95,6 +95,45 @@ export type Database = {
           },
         ]
       }
+      sms_settings: {
+        Row: {
+          arkesel_api_key: string | null
+          arkesel_sender_id: string | null
+          created_at: string
+          id: number
+          nalo_auth_key: string | null
+          nalo_password: string | null
+          nalo_sender_id: string | null
+          nalo_username: string | null
+          test_phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          arkesel_api_key?: string | null
+          arkesel_sender_id?: string | null
+          created_at?: string
+          id?: number
+          nalo_auth_key?: string | null
+          nalo_password?: string | null
+          nalo_sender_id?: string | null
+          nalo_username?: string | null
+          test_phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          arkesel_api_key?: string | null
+          arkesel_sender_id?: string | null
+          created_at?: string
+          id?: number
+          nalo_auth_key?: string | null
+          nalo_password?: string | null
+          nalo_sender_id?: string | null
+          nalo_username?: string | null
+          test_phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           cancelled: boolean
@@ -135,6 +174,44 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      voucher_stock: {
+        Row: {
+          assigned_at: string | null
+          code: string
+          created_at: string
+          id: string
+          subscription_id: string | null
+          updated_at: string
+          used: boolean
+        }
+        Insert: {
+          assigned_at?: string | null
+          code: string
+          created_at?: string
+          id?: string
+          subscription_id?: string | null
+          updated_at?: string
+          used?: boolean
+        }
+        Update: {
+          assigned_at?: string | null
+          code?: string
+          created_at?: string
+          id?: string
+          subscription_id?: string | null
+          updated_at?: string
+          used?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voucher_stock_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
             referencedColumns: ["id"]
           },
         ]
