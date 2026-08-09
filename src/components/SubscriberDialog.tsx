@@ -20,31 +20,38 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   /** When renewing, the customer is fixed. */
   existing?: { id: string; name: string; phone: string } | null;
+  /** Unused voucher codes available for automatic assignment. */
+  stock?: { id: string; code: string }[];
   onSaved: () => void;
 };
 
-export function SubscriberDialog({ open, onOpenChange, existing, onSaved }: Props) {
+export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onSaved }: Props) {
   const [name, setName] = useState(existing?.name ?? "");
   const [phone, setPhone] = useState(existing?.phone ?? "");
   const [voucher, setVoucher] = useState("");
+  const [useStock, setUseStock] = useState(true);
   const [startDate, setStartDate] = useState(toISODate(new Date()));
   const [duration, setDuration] = useState(String(DEFAULT_DURATION_DAYS));
   const [saving, setSaving] = useState(false);
 
   const days = Number(duration) || DEFAULT_DURATION_DAYS;
   const expiry = addDays(startDate, days);
+  const nextInStock = stock[0];
+  const autoAssign = useStock && !!nextInStock;
 
   function reset() {
     setName(existing?.name ?? "");
     setPhone(existing?.phone ?? "");
     setVoucher("");
+    setUseStock(true);
     setStartDate(toISODate(new Date()));
     setDuration(String(DEFAULT_DURATION_DAYS));
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || !voucher.trim()) {
+    const code = autoAssign ? nextInStock!.code : voucher.trim();
+    if (!name.trim() || !phone.trim() || !code) {
       toast.error("Name, phone number and voucher code are all required.");
       return;
     }
@@ -77,13 +84,27 @@ export function SubscriberDialog({ open, onOpenChange, existing, onSaved }: Prop
         .from("subscriptions")
         .insert({
           customer_id: customerId!,
-          voucher_code: voucher.trim(),
+          voucher_code: code,
           start_date: startDate,
           duration_days: days,
         })
         .select("id")
         .single();
       if (subError) throw subError;
+
+      if (autoAssign) {
+        await supabase
+          .from("voucher_stock")
+          .update({ used: true, subscription_id: sub.id, assigned_at: new Date().toISOString() })
+          .eq("id", nextInStock!.id);
+      } else {
+        // Mark a manually typed code as used if it happens to be in stock.
+        await supabase
+          .from("voucher_stock")
+          .update({ used: true, subscription_id: sub.id, assigned_at: new Date().toISOString() })
+          .eq("code", code)
+          .eq("used", false);
+      }
 
       toast.success("Subscription saved. Sending voucher by SMS…");
       onOpenChange(false);
@@ -100,6 +121,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, onSaved }: Prop
       setSaving(false);
     }
   }
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
