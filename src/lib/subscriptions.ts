@@ -32,6 +32,16 @@ export type SmsLog = {
   created_at: string;
 };
 
+export type VoucherStock = {
+  id: string;
+  code: string;
+  used: boolean;
+  subscription_id: string | null;
+  assigned_at: string | null;
+  created_at: string;
+};
+
+
 export type SubscriptionStatus = "active" | "expiring" | "expired" | "cancelled";
 
 /** Days remaining until expiry (inclusive of today counting forward). */
