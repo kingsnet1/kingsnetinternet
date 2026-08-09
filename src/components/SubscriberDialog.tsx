@@ -161,16 +161,41 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="voucher">WiFi voucher / access code</Label>
-            <Input
-              id="voucher"
-              value={voucher}
-              onChange={(e) => setVoucher(e.target.value.toUpperCase())}
-              placeholder="ABC123456"
-              maxLength={64}
-              className="font-mono tracking-widest"
-            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor="voucher">WiFi voucher / access code</Label>
+              {nextInStock && (
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Checkbox
+                    checked={useStock}
+                    onCheckedChange={(v) => setUseStock(v === true)}
+                    aria-label="Assign next voucher from stock"
+                  />
+                  Assign automatically from stock ({stock.length} available)
+                </label>
+              )}
+            </div>
+            {autoAssign ? (
+              <p className="rounded-md border border-border bg-muted px-3 py-2 font-mono text-sm tracking-widest">
+                {nextInStock!.code}
+              </p>
+            ) : (
+              <Input
+                id="voucher"
+                value={voucher}
+                onChange={(e) => setVoucher(e.target.value.toUpperCase())}
+                placeholder="ABC123456"
+                maxLength={64}
+                className="font-mono tracking-widest"
+              />
+            )}
+            {!nextInStock && (
+              <p className="text-xs text-muted-foreground">
+                No vouchers in stock — add some on the Voucher stock tab to have them assigned
+                automatically.
+              </p>
+            )}
           </div>
+
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
