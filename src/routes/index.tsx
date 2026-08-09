@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Wifi } from "lucide-react";
+import { Plus, Settings, Wifi } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { runRemindersNow } from "@/lib/sms.functions";
@@ -11,9 +11,11 @@ import {
   type Customer,
   type SmsLog,
   type Subscription,
+  type VoucherStock,
 } from "@/lib/subscriptions";
 import { SubscriberDialog } from "@/components/SubscriberDialog";
 import { SubscriberCard } from "@/components/SubscriberCard";
+import { VoucherStockPanel } from "@/components/VoucherStockPanel";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -40,16 +42,18 @@ export const Route = createFileRoute("/")({
 });
 
 async function fetchData() {
-  const [customers, subs, logs] = await Promise.all([
+  const [customers, subs, logs, stock] = await Promise.all([
     supabase.from("customers").select("*").order("created_at", { ascending: false }),
     supabase.from("subscriptions").select("*").order("start_date", { ascending: false }),
     supabase.from("sms_logs").select("*").order("created_at", { ascending: false }).limit(100),
+    supabase.from("voucher_stock").select("*").order("created_at", { ascending: true }),
   ]);
   if (customers.error) throw customers.error;
   return {
     customers: (customers.data ?? []) as Customer[],
     subscriptions: (subs.data ?? []) as Subscription[],
     logs: (logs.data ?? []) as SmsLog[],
+    stock: (stock.data ?? []) as VoucherStock[],
   };
 }
 
@@ -63,6 +67,8 @@ function Dashboard() {
   const customers = data?.customers ?? [];
   const subscriptions = data?.subscriptions ?? [];
   const logs = data?.logs ?? [];
+  const stock = data?.stock ?? [];
+  const availableStock = stock.filter((v) => !v.used);
 
   const byCustomer = useMemo(() => {
     const map = new Map<string, Subscription[]>();
@@ -121,6 +127,11 @@ function Dashboard() {
             </div>
           </div>
           <div className="flex gap-2">
+            <Button variant="secondary" size="sm" asChild>
+              <Link to="/settings">
+                <Settings className="size-4" /> Settings
+              </Link>
+            </Button>
             <Button variant="secondary" size="sm" onClick={sendReminders}>
               Send due reminders
             </Button>
@@ -138,12 +149,13 @@ function Dashboard() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
-        <section className="grid gap-4 sm:grid-cols-4">
+        <section className="grid gap-4 md:grid-cols-5 sm:grid-cols-2">
           {[
             { label: "Subscribers", value: stats.total },
             { label: "Active", value: stats.active },
             { label: "Expiring soon", value: stats.expiring },
             { label: "Expired", value: stats.expired },
+            { label: "Vouchers in stock", value: availableStock.length },
           ].map((s) => (
             <Card key={s.label} className="p-5">
               <p className="text-xs uppercase tracking-wide text-muted-foreground">{s.label}</p>
@@ -155,6 +167,7 @@ function Dashboard() {
         <Tabs defaultValue="subscribers">
           <TabsList>
             <TabsTrigger value="subscribers">Subscribers</TabsTrigger>
+            <TabsTrigger value="stock">Voucher stock</TabsTrigger>
             <TabsTrigger value="sms">SMS history</TabsTrigger>
           </TabsList>
 
@@ -189,6 +202,10 @@ function Dashboard() {
                 onChanged={() => refetch()}
               />
             ))}
+          </TabsContent>
+
+          <TabsContent value="stock" className="pt-4">
+            <VoucherStockPanel stock={stock} onChanged={() => refetch()} />
           </TabsContent>
 
           <TabsContent value="sms" className="pt-4">
@@ -231,6 +248,7 @@ function Dashboard() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         existing={renewing}
+        stock={availableStock}
         onSaved={() => refetch()}
       />
     </div>
