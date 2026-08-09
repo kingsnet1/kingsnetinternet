@@ -34,7 +34,18 @@ async function deliverAndLog(args: {
   return result;
 }
 
+export async function sendTestMessage(phone: string): Promise<Outcome> {
+  return deliverAndLog({
+    subscriptionId: null,
+    customerId: null,
+    phone,
+    message: `Test message from your WiFi Voucher Manager. If you received this, SMS delivery is working.`,
+    kind: "test",
+  });
+}
+
 export async function sendVoucherForSubscription(subscriptionId: string): Promise<Outcome> {
+
   const db = getServerDb();
   const { data: sub, error } = await db
     .from("subscriptions")
