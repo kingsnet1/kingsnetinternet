@@ -72,39 +72,42 @@ export function SubscriberCard({
   }
 
   return (
-    <Card className="overflow-hidden p-0">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border p-5">
-        <div className="space-y-1">
-          <h3 className="text-lg font-semibold">{customer.name}</h3>
+    <Card className="overflow-hidden rounded-2xl p-0 shadow-sm transition-shadow hover:shadow-md">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border-b border-border p-4 sm:p-5">
+        <div className="min-w-0 space-y-1">
+          <h3 className="truncate text-base font-semibold sm:text-lg">{customer.name}</h3>
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Phone className="size-3.5" /> {customer.phone}
+            <Phone className="size-3.5 shrink-0" /> <span className="truncate">{customer.phone}</span>
           </p>
         </div>
-        <Badge className={statusStyles[status]}>{statusLabel(status)}</Badge>
+        <Badge className={`${statusStyles[status]} shrink-0`}>{statusLabel(status)}</Badge>
       </div>
 
-      <dl className="grid gap-4 p-5 sm:grid-cols-4">
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Voucher</dt>
+      <dl className="grid grid-cols-2 gap-4 p-4 sm:p-5 lg:grid-cols-4">
+        <div className="min-w-0">
+          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Voucher</dt>
           <dd className="mt-1">
             <CopyVoucher code={current.voucher_code} />
           </dd>
         </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Start date</dt>
+        <div className="min-w-0">
+          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Start date</dt>
           <dd className="mt-1.5 text-sm font-medium">{formatDate(current.start_date)}</dd>
         </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Expiry date</dt>
+        <div className="min-w-0">
+          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Expiry date</dt>
           <dd className="mt-1.5 text-sm font-medium">{formatDate(current.expiry_date)}</dd>
         </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Days remaining</dt>
+        <div className="min-w-0">
+          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+            Days remaining
+          </dt>
           <dd className="mt-1.5 text-sm font-medium">
             {remaining >= 0 ? `${remaining} days` : `Expired ${Math.abs(remaining)} days ago`}
           </dd>
         </div>
       </dl>
+
 
       {history.length > 0 && (
         <div className="border-t border-border px-5 py-4">
