@@ -1,11 +1,8 @@
 import { getServerDb } from "./db.server";
 import { sendSms } from "./sms.server";
-import {
-  daysRemaining,
-  normalisePhone,
-  reminderMessage,
-  voucherMessage,
-} from "./subscriptions";
+import { daysRemaining, formatDate, normalisePhone } from "./subscriptions";
+import { renderTemplate } from "./templates";
+import { readReminderSettings } from "./settings.server";
 
 type Outcome = { ok: boolean; provider: string; response: string };
 
@@ -45,7 +42,6 @@ export async function sendTestMessage(phone: string): Promise<Outcome> {
 }
 
 export async function sendVoucherForSubscription(subscriptionId: string): Promise<Outcome> {
-
   const db = getServerDb();
   const { data: sub, error } = await db
     .from("subscriptions")
@@ -58,17 +54,55 @@ export async function sendVoucherForSubscription(subscriptionId: string): Promis
   }
 
   const customer = sub.customers as unknown as { name: string; phone: string };
+  const settings = await readReminderSettings();
+  const expiry = sub.expiry_date as string;
+
   return deliverAndLog({
     subscriptionId: sub.id,
     customerId: sub.customer_id,
     phone: customer.phone,
-    message: voucherMessage(customer.name, sub.voucher_code, sub.expiry_date as string),
+    message: renderTemplate(settings.voucher_template, {
+      name: customer.name,
+      phone: customer.phone,
+      voucher: sub.voucher_code,
+      expiry: formatDate(expiry),
+      days: daysRemaining(expiry),
+    }),
     kind: "voucher",
   });
 }
 
-/** Sends expiry reminders 3 days and 1 day before expiry. Safe to run repeatedly. */
-export async function runExpiryReminders(): Promise<{ sent: number; failed: number; skipped: number }> {
+/** Current HH:mm in the configured timezone. */
+function localTime(timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(11, 16);
+  }
+}
+
+/**
+ * Sends expiry reminders on the days configured in settings.
+ * Safe to run repeatedly — an already-sent reminder is skipped.
+ */
+export async function runExpiryReminders(
+  options: { respectSchedule?: boolean } = {},
+): Promise<{ sent: number; failed: number; skipped: number; ran: boolean }> {
+  const settings = await readReminderSettings();
+
+  if (options.respectSchedule) {
+    const now = localTime(settings.reminder_timezone);
+    // The scheduler ticks hourly, so match on the hour of the configured send time.
+    if (now.slice(0, 2) !== settings.reminder_send_time.slice(0, 2)) {
+      return { sent: 0, failed: 0, skipped: 0, ran: false };
+    }
+  }
+
   const db = getServerDb();
   const { data: subs } = await db
     .from("subscriptions")
@@ -80,8 +114,9 @@ export async function runExpiryReminders(): Promise<{ sent: number; failed: numb
   let skipped = 0;
 
   for (const sub of subs ?? []) {
-    const remaining = daysRemaining(sub.expiry_date as string);
-    if (remaining !== 3 && remaining !== 1) continue;
+    const expiry = sub.expiry_date as string;
+    const remaining = daysRemaining(expiry);
+    if (!settings.reminder_days.includes(remaining)) continue;
 
     const kind = `reminder_${remaining}d`;
     const { count } = await db
@@ -101,12 +136,18 @@ export async function runExpiryReminders(): Promise<{ sent: number; failed: numb
       subscriptionId: sub.id,
       customerId: sub.customer_id,
       phone: customer.phone,
-      message: reminderMessage(customer.name, sub.expiry_date as string, remaining),
+      message: renderTemplate(settings.reminder_template, {
+        name: customer.name,
+        phone: customer.phone,
+        voucher: "",
+        expiry: formatDate(expiry),
+        days: remaining,
+      }),
       kind,
     });
     if (result.ok) sent += 1;
     else failed += 1;
   }
 
-  return { sent, failed, skipped };
+  return { sent, failed, skipped, ran: true };
 }
