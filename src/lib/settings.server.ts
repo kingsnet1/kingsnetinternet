@@ -1,9 +1,6 @@
 /** Server-only access to the SMS provider credentials stored in the database. */
+import { DEFAULT_REMINDER_TEMPLATE, DEFAULT_VOUCHER_TEMPLATE } from "./templates";
 
-export const DEFAULT_VOUCHER_TEMPLATE =
-  "Hi {name}, your WiFi access code is {voucher}. Valid until {expiry}. Thank you!";
-export const DEFAULT_REMINDER_TEMPLATE =
-  "Hi {name}, your WiFi subscription expires in {days} day(s) on {expiry}. Please renew to stay connected.";
 
 export type SmsCredentials = {
   arkesel_api_key: string | null;
