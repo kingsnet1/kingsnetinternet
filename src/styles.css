@@ -162,3 +162,9 @@
     letter-spacing: -0.015em;
   }
 }
+
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
