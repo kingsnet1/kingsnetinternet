@@ -1,0 +1,116 @@
+import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Lock, Wifi } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export const Route = createFileRoute("/auth")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Admin Sign In — WiFi Voucher Manager" },
+      {
+        name: "description",
+        content:
+          "Secure administrator sign-in for the WiFi voucher and subscriber management system.",
+      },
+      { property: "og:title", content: "Admin Sign In — WiFi Voucher Manager" },
+      {
+        property: "og:description",
+        content: "Restricted access. Administrators only.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: AuthPage,
+});
+
+function AuthPage() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function signIn(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) throw error;
+      const { data } = await supabase.auth.getUser();
+      const { data: isAdmin } = await supabase.rpc("has_role", {
+        _user_id: data.user!.id,
+        _role: "admin",
+      });
+      if (!isAdmin) {
+        await supabase.auth.signOut();
+        throw new Error("This account does not have administrator access.");
+      }
+      toast.success("Welcome back.");
+      navigate({ to: "/", replace: true });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not sign in.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-sidebar px-4 py-10">
+      <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-sidebar-primary/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -left-24 size-80 rounded-full bg-primary/30 blur-3xl" />
+
+      <main className="relative w-full max-w-sm">
+        <div className="mb-8 flex flex-col items-center gap-3 text-center text-sidebar-foreground">
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-sidebar-accent shadow-lg">
+            <Wifi className="size-7 text-sidebar-primary" />
+          </span>
+          <h1 className="text-2xl font-semibold">WiFi Voucher Manager</h1>
+          <p className="text-sm opacity-70">Administrator access only</p>
+        </div>
+
+        <form
+          onSubmit={signIn}
+          className="space-y-4 rounded-3xl border border-border/40 bg-card p-6 shadow-2xl"
+        >
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@example.com"
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <Button type="submit" className="w-full" disabled={busy}>
+            <Lock className="size-4" /> {busy ? "Signing in…" : "Sign in"}
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            Accounts are created by the system owner. Public sign-up is disabled.
+          </p>
+        </form>
+      </main>
+    </div>
+  );
+}

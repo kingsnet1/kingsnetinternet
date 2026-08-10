@@ -105,8 +105,13 @@ export type Database = {
           nalo_password: string | null
           nalo_sender_id: string | null
           nalo_username: string | null
+          reminder_days: number[]
+          reminder_send_time: string
+          reminder_template: string | null
+          reminder_timezone: string
           test_phone: string | null
           updated_at: string
+          voucher_template: string | null
         }
         Insert: {
           arkesel_api_key?: string | null
@@ -117,8 +122,13 @@ export type Database = {
           nalo_password?: string | null
           nalo_sender_id?: string | null
           nalo_username?: string | null
+          reminder_days?: number[]
+          reminder_send_time?: string
+          reminder_template?: string | null
+          reminder_timezone?: string
           test_phone?: string | null
           updated_at?: string
+          voucher_template?: string | null
         }
         Update: {
           arkesel_api_key?: string | null
@@ -129,8 +139,13 @@ export type Database = {
           nalo_password?: string | null
           nalo_sender_id?: string | null
           nalo_username?: string | null
+          reminder_days?: number[]
+          reminder_send_time?: string
+          reminder_template?: string | null
+          reminder_timezone?: string
           test_phone?: string | null
           updated_at?: string
+          voucher_template?: string | null
         }
         Relationships: []
       }
@@ -178,6 +193,27 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       voucher_stock: {
         Row: {
           assigned_at: string | null
@@ -221,10 +257,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -351,6 +393,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const

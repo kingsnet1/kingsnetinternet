@@ -200,7 +200,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
 
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <Label htmlFor="start">Start date</Label>
               <Input
                 id="start"
@@ -209,7 +209,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
                 onChange={(e) => setStartDate(e.target.value)}
               />
             </div>
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <Label htmlFor="duration">Duration (days)</Label>
               <Input
                 id="duration"
@@ -219,12 +219,29 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
               />
+              <div className="flex flex-wrap gap-1.5">
+                {[7, 14, 28, 30, 60, 90].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDuration(String(d))}
+                    className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
+                      days === d
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-muted text-muted-foreground hover:bg-secondary"
+                    }`}
+                  >
+                    {d}d
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
           <p className="rounded-lg bg-secondary px-3 py-2 text-sm text-secondary-foreground">
             Expires on <span className="font-semibold">{formatDate(expiry)}</span> ({days} days)
           </p>
+
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

@@ -1,4 +1,6 @@
 /** Server-only access to the SMS provider credentials stored in the database. */
+import { DEFAULT_REMINDER_TEMPLATE, DEFAULT_VOUCHER_TEMPLATE } from "./templates";
+
 
 export type SmsCredentials = {
   arkesel_api_key: string | null;
@@ -8,6 +10,14 @@ export type SmsCredentials = {
   nalo_password: string | null;
   nalo_sender_id: string | null;
   test_phone: string | null;
+};
+
+export type ReminderSettings = {
+  voucher_template: string;
+  reminder_template: string;
+  reminder_days: number[];
+  reminder_send_time: string;
+  reminder_timezone: string;
 };
 
 const EMPTY: SmsCredentials = {
@@ -20,17 +30,21 @@ const EMPTY: SmsCredentials = {
   test_phone: null,
 };
 
-export async function readSmsCredentials(): Promise<SmsCredentials> {
+const SELECT_COLUMNS =
+  "arkesel_api_key, arkesel_sender_id, nalo_auth_key, nalo_username, nalo_password, nalo_sender_id, test_phone, voucher_template, reminder_template, reminder_days, reminder_send_time, reminder_timezone";
+
+async function readRow(): Promise<Record<string, unknown>> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
     .from("sms_settings")
-    .select(
-      "arkesel_api_key, arkesel_sender_id, nalo_auth_key, nalo_username, nalo_password, nalo_sender_id, test_phone",
-    )
+    .select(SELECT_COLUMNS)
     .eq("id", 1)
     .maybeSingle();
+  return (data ?? {}) as Record<string, unknown>;
+}
 
-  const row = (data ?? {}) as Partial<SmsCredentials>;
+export async function readSmsCredentials(): Promise<SmsCredentials> {
+  const row = (await readRow()) as Partial<SmsCredentials>;
   return {
     ...EMPTY,
     ...row,
@@ -44,6 +58,18 @@ export async function readSmsCredentials(): Promise<SmsCredentials> {
   };
 }
 
+export async function readReminderSettings(): Promise<ReminderSettings> {
+  const row = await readRow();
+  const days = Array.isArray(row["reminder_days"]) ? (row["reminder_days"] as number[]) : [3, 1];
+  return {
+    voucher_template: (row["voucher_template"] as string) || DEFAULT_VOUCHER_TEMPLATE,
+    reminder_template: (row["reminder_template"] as string) || DEFAULT_REMINDER_TEMPLATE,
+    reminder_days: days.length ? days : [3, 1],
+    reminder_send_time: ((row["reminder_send_time"] as string) || "08:00").slice(0, 5),
+    reminder_timezone: (row["reminder_timezone"] as string) || "Africa/Accra",
+  };
+}
+
 function mask(value: string | null): string | null {
   if (!value) return null;
   const tail = value.slice(-4);
@@ -53,6 +79,7 @@ function mask(value: string | null): string | null {
 /** Never returns raw secrets to the browser — only whether they are set. */
 export async function readMaskedSettings() {
   const c = await readSmsCredentials();
+  const r = await readReminderSettings();
   return {
     arkesel_api_key: mask(c.arkesel_api_key),
     arkesel_sender_id: c.arkesel_sender_id,
@@ -61,12 +88,13 @@ export async function readMaskedSettings() {
     nalo_password: mask(c.nalo_password),
     nalo_sender_id: c.nalo_sender_id,
     test_phone: c.test_phone,
+    ...r,
   };
 }
 
-export async function writeSmsSettings(patch: Record<string, string | null>) {
+export async function writeSmsSettings(patch: Record<string, unknown>) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const clean: Record<string, string | null> = {};
+  const clean: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(patch)) {
     if (value === undefined) continue;
     // Empty string means "clear this field"; unchanged fields are simply not sent.
