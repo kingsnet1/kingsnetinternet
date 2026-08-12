@@ -1,4 +1,3 @@
-import { getServerDb } from "./db.server";
 import { sendSms } from "./sms.server";
 import { daysRemaining, formatDate, normalisePhone } from "./subscriptions";
 import { renderTemplate } from "./templates";
@@ -13,7 +12,7 @@ async function deliverAndLog(args: {
   message: string;
   kind: string;
 }): Promise<Outcome> {
-  const db = getServerDb();
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const to = normalisePhone(args.phone);
   const result = await sendSms(to, args.message);
 
@@ -42,7 +41,7 @@ export async function sendTestMessage(phone: string): Promise<Outcome> {
 }
 
 export async function sendVoucherForSubscription(subscriptionId: string): Promise<Outcome> {
-  const db = getServerDb();
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const { data: sub, error } = await db
     .from("subscriptions")
     .select("id, customer_id, voucher_code, expiry_date, customers(name, phone)")
@@ -103,7 +102,7 @@ export async function runExpiryReminders(
     }
   }
 
-  const db = getServerDb();
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const { data: subs } = await db
     .from("subscriptions")
     .select("id, customer_id, expiry_date, cancelled, customers(name, phone)")
