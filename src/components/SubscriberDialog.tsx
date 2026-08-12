@@ -6,7 +6,7 @@ import { DEFAULT_DURATION_DAYS, addDays, formatDate, toISODate } from "@/lib/sub
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
+
 
 import {
   Dialog,
@@ -163,19 +163,35 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
           </div>
 
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <Label htmlFor="voucher">WiFi voucher / access code</Label>
-              {nextInStock && (
-                <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Checkbox
-                    checked={useStock}
-                    onCheckedChange={(v) => setUseStock(v === true)}
-                    aria-label="Assign next voucher from stock"
-                  />
-                  Assign automatically from stock ({stock.length} available)
-                </label>
-              )}
-            </div>
+            <Label htmlFor="voucher">WiFi voucher / access code</Label>
+
+            {nextInStock && (
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+                <button
+                  type="button"
+                  onClick={() => setUseStock(true)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    useStock
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  From stock ({stock.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUseStock(false)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    !useStock
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Enter manually
+                </button>
+              </div>
+            )}
+
             {autoAssign ? (
               <p className="rounded-md border border-border bg-muted px-3 py-2 font-mono text-sm tracking-widest">
                 {nextInStock!.code}
@@ -188,14 +204,14 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
                 placeholder="ABC123456"
                 maxLength={64}
                 className="font-mono tracking-widest"
+                autoComplete="off"
               />
             )}
-            {!nextInStock && (
-              <p className="text-xs text-muted-foreground">
-                No vouchers in stock — add some on the Voucher stock tab to have them assigned
-                automatically.
-              </p>
-            )}
+            <p className="text-xs text-muted-foreground">
+              {autoAssign
+                ? "Next voucher from stock — switch to “Enter manually” to type your own code."
+                : "Type any voucher code you already have. If it exists in stock it is marked as used."}
+            </p>
           </div>
 
 
