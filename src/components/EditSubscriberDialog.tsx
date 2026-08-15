@@ -5,6 +5,7 @@ import { addDays, formatDate, type Customer, type Subscription } from "@/lib/sub
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { WifiNameSelect } from "@/components/WifiNameSelect";
 import {
   Dialog,
   DialogContent,
@@ -120,16 +121,7 @@ export function EditSubscriberDialog({
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="edit-wifi">WiFi / network name</Label>
-            <Input
-              id="edit-wifi"
-              value={wifiName}
-              onChange={(e) => setWifiName(e.target.value)}
-              placeholder="e.g. HomeWiFi-5G"
-              maxLength={100}
-            />
-          </div>
+          <WifiNameSelect id="edit-wifi" value={wifiName} onChange={setWifiName} />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="min-w-0 space-y-2">

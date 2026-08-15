@@ -6,6 +6,7 @@ import { DEFAULT_DURATION_DAYS, addDays, formatDate, toISODate } from "@/lib/sub
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { WifiNameSelect } from "@/components/WifiNameSelect";
 
 
 import {
@@ -217,19 +218,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
             </p>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="wifi">WiFi / network name</Label>
-            <Input
-              id="wifi"
-              value={wifiName}
-              onChange={(e) => setWifiName(e.target.value)}
-              placeholder="e.g. HomeWiFi-5G"
-              maxLength={100}
-            />
-            <p className="text-xs text-muted-foreground">
-              Optional — shown on the subscriber record and can be used in SMS templates with {"{wifi}"}.
-            </p>
-          </div>
+          <WifiNameSelect value={wifiName} onChange={setWifiName} />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="min-w-0 space-y-2">
