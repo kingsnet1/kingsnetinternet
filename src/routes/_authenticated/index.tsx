@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
+import logoAsset from "@/assets/kobicity-logo.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, LogOut, Plus, Settings, Wifi } from "lucide-react";
+import { BellRing, LogOut, Plus, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { runRemindersNow } from "@/lib/sms.functions";
@@ -129,8 +130,12 @@ function Dashboard() {
         <div className="relative mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-accent">
-                <Wifi className="size-5 text-sidebar-primary" />
+              <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card p-1">
+                <img
+                  src={logoAsset.url}
+                  alt="KobicityWiFi Manager logo"
+                  className="size-full object-contain"
+                />
               </span>
               <div className="min-w-0">
                 <h1 className="truncate text-lg font-semibold sm:text-xl">KobicityWiFi Manager</h1>
