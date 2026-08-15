@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { WifiNetworksPanel } from "@/components/WifiNetworksPanel";
+import { ChangePasswordPanel } from "@/components/ChangePasswordPanel";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -168,6 +169,8 @@ function SettingsPage() {
         </p>
 
         {isLoading && <p className="text-sm text-muted-foreground">Loading settings…</p>}
+
+        <ChangePasswordPanel />
 
         <WifiNetworksPanel />
 
