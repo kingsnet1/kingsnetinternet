@@ -45,10 +45,7 @@ function AuthPage() {
       });
       if (error) throw error;
       const { data } = await supabase.auth.getUser();
-      const { data: isAdmin } = await supabase.rpc("has_role", {
-        _user_id: data.user!.id,
-        _role: "admin",
-      });
+      const { isAdmin } = await isAdminUser(supabase, data.user!.id);
       if (!isAdmin) {
         await supabase.auth.signOut();
         throw new Error("This account does not have administrator access.");
