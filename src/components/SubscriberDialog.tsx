@@ -31,6 +31,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
   const [name, setName] = useState(existing?.name ?? "");
   const [phone, setPhone] = useState(existing?.phone ?? "");
   const [voucher, setVoucher] = useState("");
+  const [wifiName, setWifiName] = useState("");
   const [useStock, setUseStock] = useState(true);
   const [startDate, setStartDate] = useState(toISODate(new Date()));
   const [duration, setDuration] = useState(String(DEFAULT_DURATION_DAYS));
