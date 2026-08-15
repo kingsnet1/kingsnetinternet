@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Lock, Wifi } from "lucide-react";
+import { Lock } from "lucide-react";
+import logoAsset from "@/assets/kobicity-logo.png.asset.json";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdminUser } from "@/lib/is-admin";
