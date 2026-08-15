@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { WifiNetworksPanel } from "@/components/WifiNetworksPanel";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -167,6 +168,8 @@ function SettingsPage() {
         </p>
 
         {isLoading && <p className="text-sm text-muted-foreground">Loading settings…</p>}
+
+        <WifiNetworksPanel />
 
         {GROUPS.map((group) => (
           <Card key={group} className="space-y-4 rounded-2xl p-4 sm:p-5">
