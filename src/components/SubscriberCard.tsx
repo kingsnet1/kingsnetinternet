@@ -54,6 +54,7 @@ export function SubscriberCard({
   onChanged: () => void;
 }) {
   const [sending, setSending] = useState(false);
+  const [editing, setEditing] = useState(false);
   const sorted = [...subscriptions].sort((a, b) => b.start_date.localeCompare(a.start_date));
   const current = sorted[0];
   const history = sorted.slice(1);
@@ -143,7 +144,20 @@ export function SubscriberCard({
         <Button size="sm" variant="outline" onClick={resend} disabled={sending}>
           <Send className="size-4" /> {sending ? "Sending…" : "Resend voucher SMS"}
         </Button>
+        <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+          <Pencil className="size-4" /> Edit details
+        </Button>
       </div>
+
+      {editing && (
+        <EditSubscriberDialog
+          open={editing}
+          onOpenChange={setEditing}
+          customer={customer}
+          subscription={current}
+          onSaved={onChanged}
+        />
+      )}
     </Card>
   );
 }
