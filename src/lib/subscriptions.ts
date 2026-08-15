@@ -12,6 +12,7 @@ export type Subscription = {
   id: string;
   customer_id: string;
   voucher_code: string;
+  wifi_name: string | null;
   start_date: string;
   duration_days: number;
   expiry_date: string;

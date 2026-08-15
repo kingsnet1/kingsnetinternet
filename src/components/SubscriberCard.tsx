@@ -83,12 +83,16 @@ export function SubscriberCard({
         <Badge className={`${statusStyles[status]} shrink-0`}>{statusLabel(status)}</Badge>
       </div>
 
-      <dl className="grid grid-cols-2 gap-4 p-4 sm:p-5 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4 p-4 sm:p-5 lg:grid-cols-3">
         <div className="min-w-0">
           <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Voucher</dt>
           <dd className="mt-1">
             <CopyVoucher code={current.voucher_code} />
           </dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">WiFi</dt>
+          <dd className="mt-1.5 truncate text-sm font-medium">{current.wifi_name || <span className="text-muted-foreground">—</span>}</dd>
         </div>
         <div className="min-w-0">
           <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Start date</dt>

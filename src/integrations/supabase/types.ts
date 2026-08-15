@@ -160,6 +160,7 @@ export type Database = {
           start_date: string
           updated_at: string
           voucher_code: string
+          wifi_name: string | null
         }
         Insert: {
           cancelled?: boolean
@@ -171,6 +172,7 @@ export type Database = {
           start_date: string
           updated_at?: string
           voucher_code: string
+          wifi_name?: string | null
         }
         Update: {
           cancelled?: boolean
@@ -182,6 +184,7 @@ export type Database = {
           start_date?: string
           updated_at?: string
           voucher_code?: string
+          wifi_name?: string | null
         }
         Relationships: [
           {

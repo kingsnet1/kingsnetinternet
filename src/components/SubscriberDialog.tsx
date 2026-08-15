@@ -31,6 +31,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
   const [name, setName] = useState(existing?.name ?? "");
   const [phone, setPhone] = useState(existing?.phone ?? "");
   const [voucher, setVoucher] = useState("");
+  const [wifiName, setWifiName] = useState("");
   const [useStock, setUseStock] = useState(true);
   const [startDate, setStartDate] = useState(toISODate(new Date()));
   const [duration, setDuration] = useState(String(DEFAULT_DURATION_DAYS));
@@ -45,6 +46,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
     setName(existing?.name ?? "");
     setPhone(existing?.phone ?? "");
     setVoucher("");
+    setWifiName("");
     setUseStock(true);
     setStartDate(toISODate(new Date()));
     setDuration(String(DEFAULT_DURATION_DAYS));
@@ -87,6 +89,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
         .insert({
           customer_id: customerId!,
           voucher_code: code,
+          wifi_name: wifiName.trim() || null,
           start_date: startDate,
           duration_days: days,
         })
@@ -214,6 +217,19 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
             </p>
           </div>
 
+          <div className="space-y-2">
+            <Label htmlFor="wifi">WiFi / network name</Label>
+            <Input
+              id="wifi"
+              value={wifiName}
+              onChange={(e) => setWifiName(e.target.value)}
+              placeholder="e.g. HomeWiFi-5G"
+              maxLength={100}
+            />
+            <p className="text-xs text-muted-foreground">
+              Optional — shown on the subscriber record and can be used in SMS templates with {"{wifi}"}.
+            </p>
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="min-w-0 space-y-2">
