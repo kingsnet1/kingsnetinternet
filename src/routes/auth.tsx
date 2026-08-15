@@ -12,13 +12,13 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Admin Sign In — WiFi Voucher Manager" },
+      { title: "Admin Sign In — KobicityWiFi Manager" },
       {
         name: "description",
         content:
-          "Secure administrator sign-in for the WiFi voucher and subscriber management system.",
+          "Secure administrator sign-in for the KobicityWiFi voucher and subscriber management system.",
       },
-      { property: "og:title", content: "Admin Sign In — WiFi Voucher Manager" },
+      { property: "og:title", content: "Admin Sign In — KobicityWiFi Manager" },
       {
         property: "og:description",
         content: "Restricted access. Administrators only.",
@@ -70,7 +70,7 @@ function AuthPage() {
           <span className="flex size-14 items-center justify-center rounded-2xl bg-sidebar-accent shadow-lg">
             <Wifi className="size-7 text-sidebar-primary" />
           </span>
-          <h1 className="text-2xl font-semibold">WiFi Voucher Manager</h1>
+          <h1 className="text-2xl font-semibold">KobicityWiFi Manager</h1>
           <p className="text-sm opacity-70">Administrator access only</p>
         </div>
 
