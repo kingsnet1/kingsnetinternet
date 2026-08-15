@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Check, Copy, Phone, RefreshCw, Send } from "lucide-react";
+import { Check, Copy, Pencil, Phone, RefreshCw, Send } from "lucide-react";
 import { toast } from "sonner";
 import { sendVoucherSms } from "@/lib/sms.functions";
+import { EditSubscriberDialog } from "@/components/EditSubscriberDialog";
 import {
   daysRemaining,
   formatDate,
