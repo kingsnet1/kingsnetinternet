@@ -24,13 +24,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
-      { title: "Subscriber Dashboard — WiFi Voucher Manager" },
+      { title: "Subscriber Dashboard — KobicityWiFi Manager" },
       {
         name: "description",
         content:
           "Record WiFi vouchers, assign them to customers, send access codes by SMS and track 28-day subscription periods.",
       },
-      { property: "og:title", content: "Subscriber Dashboard — WiFi Voucher Manager" },
+      { property: "og:title", content: "Subscriber Dashboard — KobicityWiFi Manager" },
       {
         property: "og:description",
         content:
@@ -133,7 +133,7 @@ function Dashboard() {
                 <Wifi className="size-5 text-sidebar-primary" />
               </span>
               <div className="min-w-0">
-                <h1 className="truncate text-lg font-semibold sm:text-xl">WiFi Voucher Manager</h1>
+                <h1 className="truncate text-lg font-semibold sm:text-xl">KobicityWiFi Manager</h1>
                 <p className="truncate text-xs opacity-70 sm:text-sm">
                   Manual vouchers · SMS delivery · expiry tracking
                 </p>
