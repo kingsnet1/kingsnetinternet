@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Trash2, Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { Download, FileUp, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { VoucherStock } from "@/lib/subscriptions";
@@ -8,6 +8,17 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+
+function parseCodes(text: string) {
+  return Array.from(
+    new Set(
+      text
+        .split(/[\s,;]+/)
+        .map((c) => c.trim().replace(/^"|"$/g, "").toUpperCase())
+        .filter((c) => c && c !== "CODE"),
+    ),
+  );
+}
 
 export function VoucherStockPanel({
   stock,
@@ -18,22 +29,15 @@ export function VoucherStockPanel({
 }) {
   const [bulk, setBulk] = useState("");
   const [saving, setSaving] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const available = stock.filter((v) => !v.used);
   const used = stock.filter((v) => v.used);
 
-  async function addCodes() {
-    const codes = Array.from(
-      new Set(
-        bulk
-          .split(/[\s,;]+/)
-          .map((c) => c.trim().toUpperCase())
-          .filter(Boolean),
-      ),
-    );
+  async function saveCodes(codes: string[]) {
     if (codes.length === 0) {
-      toast.error("Paste at least one voucher code.");
-      return;
+      toast.error("No voucher codes found.");
+      return false;
     }
     setSaving(true);
     const { error } = await supabase
@@ -42,11 +46,35 @@ export function VoucherStockPanel({
     setSaving(false);
     if (error) {
       toast.error(error.message);
-      return;
+      return false;
     }
     toast.success(`${codes.length} voucher code(s) added to stock.`);
-    setBulk("");
     onChanged();
+    return true;
+  }
+
+  async function addCodes() {
+    if (await saveCodes(parseCodes(bulk))) setBulk("");
+  }
+
+  async function importFile(file: File) {
+    const text = await file.text();
+    await saveCodes(parseCodes(text));
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  function exportCsv() {
+    if (available.length === 0) {
+      toast.error("No available vouchers to export.");
+      return;
+    }
+    const csv = ["code", ...available.map((v) => v.code)].join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `available-vouchers-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   async function remove(id: string) {
@@ -54,6 +82,7 @@ export function VoucherStockPanel({
     if (error) toast.error(error.message);
     else onChanged();
   }
+
 
   return (
     <div className="space-y-4">
@@ -72,15 +101,39 @@ export function VoucherStockPanel({
             One code per line (commas and spaces also work). Duplicates are ignored.
           </p>
         </div>
-        <Button size="sm" onClick={addCodes} disabled={saving}>
-          <Upload className="size-4" /> {saving ? "Adding…" : "Add to stock"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={addCodes} disabled={saving}>
+            <Upload className="size-4" /> {saving ? "Adding…" : "Add to stock"}
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={saving}
+            onClick={() => fileRef.current?.click()}
+          >
+            <FileUp className="size-4" /> Import CSV
+          </Button>
+          <Button size="sm" variant="secondary" onClick={exportCsv}>
+            <Download className="size-4" /> Export available
+          </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".csv,.txt,text/csv,text/plain"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void importFile(file);
+            }}
+          />
+        </div>
       </Card>
 
       <Card className="p-5">
         <div className="mb-3 flex items-center justify-between">
           <p className="font-medium">Available vouchers</p>
           <Badge className="bg-success text-success-foreground">{available.length} in stock</Badge>
+
         </div>
         {available.length === 0 ? (
           <p className="text-sm text-muted-foreground">
