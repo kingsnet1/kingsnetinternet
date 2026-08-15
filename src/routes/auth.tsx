@@ -67,8 +67,12 @@ function AuthPage() {
 
       <main className="relative w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-center text-sidebar-foreground">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-sidebar-accent shadow-lg">
-            <Wifi className="size-7 text-sidebar-primary" />
+          <span className="flex size-24 items-center justify-center rounded-2xl bg-card p-2 shadow-lg">
+            <img
+              src={logoAsset.url}
+              alt="KobicityWiFi Manager logo"
+              className="size-full object-contain"
+            />
           </span>
           <h1 className="text-2xl font-semibold">KobicityWiFi Manager</h1>
           <p className="text-sm opacity-70">Administrator access only</p>
