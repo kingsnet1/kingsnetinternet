@@ -44,7 +44,7 @@ export async function sendVoucherForSubscription(subscriptionId: string): Promis
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const { data: sub, error } = await db
     .from("subscriptions")
-    .select("id, customer_id, voucher_code, expiry_date, customers(name, phone)")
+    .select("id, customer_id, voucher_code, wifi_name, expiry_date, customers(name, phone)")
     .eq("id", subscriptionId)
     .single();
 
@@ -64,6 +64,7 @@ export async function sendVoucherForSubscription(subscriptionId: string): Promis
       name: customer.name,
       phone: customer.phone,
       voucher: sub.voucher_code,
+      wifi: (sub.wifi_name as string) || "WiFi",
       expiry: formatDate(expiry),
       days: daysRemaining(expiry),
     }),
