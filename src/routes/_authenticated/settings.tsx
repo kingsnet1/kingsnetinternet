@@ -170,6 +170,8 @@ function SettingsPage() {
 
         {isLoading && <p className="text-sm text-muted-foreground">Loading settings…</p>}
 
+        <ChangePasswordPanel />
+
         <WifiNetworksPanel />
 
         {GROUPS.map((group) => (
