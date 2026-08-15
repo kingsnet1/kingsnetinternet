@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import logoAsset from "@/assets/kobicity-logo.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, LogOut, Plus, Settings, Wifi } from "lucide-react";
+import { BellRing, LogOut, Plus, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { runRemindersNow } from "@/lib/sms.functions";
