@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { isAdminUser } from "@/lib/is-admin";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -7,10 +8,7 @@ export const Route = createFileRoute("/_authenticated")({
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/auth" });
 
-    const { data: isAdmin } = await supabase.rpc("has_role", {
-      _user_id: data.user.id,
-      _role: "admin",
-    });
+    const { isAdmin } = await isAdminUser(supabase, data.user.id);
     if (!isAdmin) {
       await supabase.auth.signOut();
       throw redirect({ to: "/auth" });

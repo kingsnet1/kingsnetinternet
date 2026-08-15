@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Lock, Wifi } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { isAdminUser } from "@/lib/is-admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,10 +46,7 @@ function AuthPage() {
       });
       if (error) throw error;
       const { data } = await supabase.auth.getUser();
-      const { data: isAdmin } = await supabase.rpc("has_role", {
-        _user_id: data.user!.id,
-        _role: "admin",
-      });
+      const { isAdmin } = await isAdminUser(supabase, data.user!.id);
       if (!isAdmin) {
         await supabase.auth.signOut();
         throw new Error("This account does not have administrator access.");
