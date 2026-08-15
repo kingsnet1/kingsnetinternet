@@ -46,6 +46,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
     setName(existing?.name ?? "");
     setPhone(existing?.phone ?? "");
     setVoucher("");
+    setWifiName("");
     setUseStock(true);
     setStartDate(toISODate(new Date()));
     setDuration(String(DEFAULT_DURATION_DAYS));
@@ -88,6 +89,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
         .insert({
           customer_id: customerId!,
           voucher_code: code,
+          wifi_name: wifiName.trim() || null,
           start_date: startDate,
           duration_days: days,
         })
