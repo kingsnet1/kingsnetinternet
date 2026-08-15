@@ -101,15 +101,39 @@ export function VoucherStockPanel({
             One code per line (commas and spaces also work). Duplicates are ignored.
           </p>
         </div>
-        <Button size="sm" onClick={addCodes} disabled={saving}>
-          <Upload className="size-4" /> {saving ? "Adding…" : "Add to stock"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={addCodes} disabled={saving}>
+            <Upload className="size-4" /> {saving ? "Adding…" : "Add to stock"}
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={saving}
+            onClick={() => fileRef.current?.click()}
+          >
+            <FileUp className="size-4" /> Import CSV
+          </Button>
+          <Button size="sm" variant="secondary" onClick={exportCsv}>
+            <Download className="size-4" /> Export available
+          </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".csv,.txt,text/csv,text/plain"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void importFile(file);
+            }}
+          />
+        </div>
       </Card>
 
       <Card className="p-5">
         <div className="mb-3 flex items-center justify-between">
           <p className="font-medium">Available vouchers</p>
           <Badge className="bg-success text-success-foreground">{available.length} in stock</Badge>
+
         </div>
         {available.length === 0 ? (
           <p className="text-sm text-muted-foreground">
