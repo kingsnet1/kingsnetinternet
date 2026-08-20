@@ -63,6 +63,8 @@ function SettingsPage() {
   // Message + schedule settings are not secret, so they are edited in place.
   const [voucherTpl, setVoucherTpl] = useState("");
   const [reminderTpl, setReminderTpl] = useState("");
+  const [adminTpl, setAdminTpl] = useState("");
+  const [adminPhone, setAdminPhone] = useState("");
   const [reminderDays, setReminderDays] = useState("");
   const [sendTimes, setSendTimes] = useState<string[]>(["08:00", "19:00"]);
   const [savingSchedule, setSavingSchedule] = useState(false);
@@ -71,6 +73,8 @@ function SettingsPage() {
     if (!data) return;
     setVoucherTpl(data.voucher_template);
     setReminderTpl(data.reminder_template);
+    setAdminTpl(data.admin_reminder_template);
+    setAdminPhone(data.admin_phone ?? "");
     setReminderDays(data.reminder_days.join(", "));
     setSendTimes(data.reminder_send_times.length ? data.reminder_send_times : ["08:00", "19:00"]);
   }, [data]);
@@ -115,6 +119,8 @@ function SettingsPage() {
         data: {
           voucher_template: voucherTpl.trim(),
           reminder_template: reminderTpl.trim(),
+          admin_reminder_template: adminTpl.trim(),
+          admin_phone: adminPhone.trim(),
           reminder_days: days,
           reminder_send_times: validTimes,
         },
