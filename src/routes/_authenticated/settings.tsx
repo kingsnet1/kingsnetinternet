@@ -255,6 +255,34 @@ function SettingsPage() {
             />
           </div>
 
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor="admin-phone">Admin phone number (expiry alerts)</Label>
+              <Input
+                id="admin-phone"
+                value={adminPhone}
+                onChange={(e) => setAdminPhone(e.target.value)}
+                placeholder="0244123456"
+                maxLength={20}
+              />
+              <p className="text-xs text-muted-foreground">
+                Leave blank to stop admin copies of expiry reminders.
+              </p>
+            </div>
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor="admin-tpl">Admin alert message</Label>
+              <Textarea
+                id="admin-tpl"
+                rows={3}
+                value={adminTpl}
+                onChange={(e) => setAdminTpl(e.target.value)}
+                maxLength={600}
+              />
+            </div>
+          </div>
+
+
+
           <div className="flex items-center gap-2 pt-2">
             <Clock className="size-4 shrink-0 text-muted-foreground" />
             <p className="font-medium">Reminder schedule</p>
