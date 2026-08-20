@@ -16,7 +16,7 @@ export type ReminderSettings = {
   voucher_template: string;
   reminder_template: string;
   reminder_days: number[];
-  reminder_send_time: string;
+  reminder_send_times: string[];
   reminder_timezone: string;
 };
 
@@ -61,11 +61,16 @@ export async function readSmsCredentials(): Promise<SmsCredentials> {
 export async function readReminderSettings(): Promise<ReminderSettings> {
   const row = await readRow();
   const days = Array.isArray(row["reminder_days"]) ? (row["reminder_days"] as number[]) : [3, 1];
+  const timesString = (row["reminder_send_time"] as string) || "08:00,19:00";
+  const parsedTimes = timesString
+    .split(",")
+    .map((t) => t.trim().slice(0, 5))
+    .filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t));
   return {
     voucher_template: (row["voucher_template"] as string) || DEFAULT_VOUCHER_TEMPLATE,
     reminder_template: (row["reminder_template"] as string) || DEFAULT_REMINDER_TEMPLATE,
     reminder_days: days.length ? days : [3, 1],
-    reminder_send_time: ((row["reminder_send_time"] as string) || "08:00").slice(0, 5),
+    reminder_send_times: parsedTimes.length ? parsedTimes : ["08:00", "19:00"],
     reminder_timezone: (row["reminder_timezone"] as string) || "Africa/Accra",
   };
 }

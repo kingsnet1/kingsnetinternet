@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Clock, MessageSquareText, Send, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Clock, MessageSquareText, Plus, Send, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import { getSmsSettings, saveSmsSettings, sendTestSms } from "@/lib/settings.functions";
 import { TEMPLATE_PLACEHOLDERS } from "@/lib/templates";
@@ -64,7 +64,7 @@ function SettingsPage() {
   const [voucherTpl, setVoucherTpl] = useState("");
   const [reminderTpl, setReminderTpl] = useState("");
   const [reminderDays, setReminderDays] = useState("");
-  const [sendTime, setSendTime] = useState("");
+  const [sendTimes, setSendTimes] = useState<string[]>(["08:00", "19:00"]);
   const [savingSchedule, setSavingSchedule] = useState(false);
 
   useEffect(() => {
@@ -72,7 +72,7 @@ function SettingsPage() {
     setVoucherTpl(data.voucher_template);
     setReminderTpl(data.reminder_template);
     setReminderDays(data.reminder_days.join(", "));
-    setSendTime(data.reminder_send_time);
+    setSendTimes(data.reminder_send_times.length ? data.reminder_send_times : ["08:00", "19:00"]);
   }, [data]);
 
   const phone = testPhone || data?.test_phone || "";
@@ -102,8 +102,10 @@ function SettingsPage() {
       toast.error("Enter at least one reminder day, e.g. 3, 1");
       return;
     }
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(sendTime)) {
-      toast.error("Enter a valid send time, e.g. 08:00");
+
+    const validTimes = sendTimes.filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t));
+    if (validTimes.length === 0) {
+      toast.error("Enter at least one valid send time, e.g. 08:00");
       return;
     }
 
@@ -114,7 +116,7 @@ function SettingsPage() {
           voucher_template: voucherTpl.trim(),
           reminder_template: reminderTpl.trim(),
           reminder_days: days,
-          reminder_send_time: sendTime,
+          reminder_send_times: validTimes,
         },
       });
       toast.success("Message templates and reminder schedule saved.");
@@ -124,6 +126,18 @@ function SettingsPage() {
     } finally {
       setSavingSchedule(false);
     }
+  }
+
+  function addSendTime() {
+    setSendTimes((times) => [...times, "08:00"]);
+  }
+
+  function removeSendTime(index: number) {
+    setSendTimes((times) => times.filter((_, i) => i !== index));
+  }
+
+  function updateSendTime(index: number, value: string) {
+    setSendTimes((times) => times.map((t, i) => (i === index ? value : t)));
   }
 
   async function test() {
@@ -253,15 +267,42 @@ function SettingsPage() {
               </p>
             </div>
             <div className="min-w-0 space-y-2">
-              <Label htmlFor="send-time">Send time (Ghana time)</Label>
-              <Input
-                id="send-time"
-                type="time"
-                value={sendTime}
-                onChange={(e) => setSendTime(e.target.value)}
-              />
+              <Label>Send times (Ghana time)</Label>
+              <div className="space-y-2">
+                {sendTimes.map((time, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <Input
+                      id={`send-time-${index}`}
+                      type="time"
+                      value={time}
+                      onChange={(e) => updateSendTime(index, e.target.value)}
+                      className="flex-1"
+                    />
+                    {sendTimes.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => removeSendTime(index)}
+                        aria-label="Remove send time"
+                      >
+                        <X className="size-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={addSendTime}
+                className="w-full"
+              >
+                <Plus className="mr-2 size-4" /> Add send time
+              </Button>
               <p className="text-xs text-muted-foreground">
-                Reminders are sent within the hour you choose.
+                Reminders are sent at the top of each configured hour.
               </p>
             </div>
           </div>
