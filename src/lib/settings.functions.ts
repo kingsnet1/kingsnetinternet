@@ -18,6 +18,8 @@ const settingsSchema = z.object({
     .max(4)
     .optional(),
   reminder_timezone: z.string().max(60).optional(),
+  admin_phone: z.string().max(20).optional(),
+  admin_reminder_template: z.string().max(600).optional(),
 });
 
 export const getSmsSettings = createServerFn({ method: "GET" })
