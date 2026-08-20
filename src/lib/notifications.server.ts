@@ -106,7 +106,7 @@ export async function runExpiryReminders(
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const { data: subs } = await db
     .from("subscriptions")
-    .select("id, customer_id, expiry_date, cancelled, customers(name, phone)")
+    .select("id, customer_id, expiry_date, cancelled, voucher_code, wifi_name, customers(name, phone)")
     .eq("cancelled", false);
 
   let sent = 0;
@@ -132,21 +132,44 @@ export async function runExpiryReminders(
     }
 
     const customer = sub.customers as unknown as { name: string; phone: string };
+    const vars = {
+      name: customer.name,
+      phone: customer.phone,
+      voucher: (sub.voucher_code as string) || "",
+      wifi: (sub.wifi_name as string) || "WiFi",
+      expiry: formatDate(expiry),
+      days: remaining,
+    };
     const result = await deliverAndLog({
       subscriptionId: sub.id,
       customerId: sub.customer_id,
       phone: customer.phone,
-      message: renderTemplate(settings.reminder_template, {
-        name: customer.name,
-        phone: customer.phone,
-        voucher: "",
-        expiry: formatDate(expiry),
-        days: remaining,
-      }),
+      message: renderTemplate(settings.reminder_template, { ...vars, voucher: "" }),
       kind,
     });
     if (result.ok) sent += 1;
     else failed += 1;
+
+    // The admin gets a copy so they know whose access is expiring.
+    if (settings.admin_phone) {
+      const adminKind = `admin_${kind}`;
+      const { count: adminCount } = await db
+        .from("sms_logs")
+        .select("id", { count: "exact", head: true })
+        .eq("subscription_id", sub.id)
+        .eq("kind", adminKind)
+        .eq("status", "sent");
+
+      if ((adminCount ?? 0) === 0) {
+        await deliverAndLog({
+          subscriptionId: sub.id,
+          customerId: sub.customer_id,
+          phone: settings.admin_phone,
+          message: renderTemplate(settings.admin_reminder_template, vars),
+          kind: adminKind,
+        });
+      }
+    }
   }
 
   return { sent, failed, skipped, ran: true };

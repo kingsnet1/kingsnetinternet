@@ -63,6 +63,8 @@ function SettingsPage() {
   // Message + schedule settings are not secret, so they are edited in place.
   const [voucherTpl, setVoucherTpl] = useState("");
   const [reminderTpl, setReminderTpl] = useState("");
+  const [adminTpl, setAdminTpl] = useState("");
+  const [adminPhone, setAdminPhone] = useState("");
   const [reminderDays, setReminderDays] = useState("");
   const [sendTimes, setSendTimes] = useState<string[]>(["08:00", "19:00"]);
   const [savingSchedule, setSavingSchedule] = useState(false);
@@ -71,6 +73,8 @@ function SettingsPage() {
     if (!data) return;
     setVoucherTpl(data.voucher_template);
     setReminderTpl(data.reminder_template);
+    setAdminTpl(data.admin_reminder_template);
+    setAdminPhone(data.admin_phone ?? "");
     setReminderDays(data.reminder_days.join(", "));
     setSendTimes(data.reminder_send_times.length ? data.reminder_send_times : ["08:00", "19:00"]);
   }, [data]);
@@ -115,6 +119,8 @@ function SettingsPage() {
         data: {
           voucher_template: voucherTpl.trim(),
           reminder_template: reminderTpl.trim(),
+          admin_reminder_template: adminTpl.trim(),
+          admin_phone: adminPhone.trim(),
           reminder_days: days,
           reminder_send_times: validTimes,
         },
@@ -248,6 +254,34 @@ function SettingsPage() {
               maxLength={600}
             />
           </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor="admin-phone">Admin phone number (expiry alerts)</Label>
+              <Input
+                id="admin-phone"
+                value={adminPhone}
+                onChange={(e) => setAdminPhone(e.target.value)}
+                placeholder="0244123456"
+                maxLength={20}
+              />
+              <p className="text-xs text-muted-foreground">
+                Leave blank to stop admin copies of expiry reminders.
+              </p>
+            </div>
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor="admin-tpl">Admin alert message</Label>
+              <Textarea
+                id="admin-tpl"
+                rows={3}
+                value={adminTpl}
+                onChange={(e) => setAdminTpl(e.target.value)}
+                maxLength={600}
+              />
+            </div>
+          </div>
+
+
 
           <div className="flex items-center gap-2 pt-2">
             <Clock className="size-4 shrink-0 text-muted-foreground" />

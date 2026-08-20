@@ -6,6 +6,9 @@ export const DEFAULT_VOUCHER_TEMPLATE =
 export const DEFAULT_REMINDER_TEMPLATE =
   "Hi {name}, your WiFi subscription expires in {days} day(s) on {expiry}. Please renew to stay connected.";
 
+export const DEFAULT_ADMIN_REMINDER_TEMPLATE =
+  "Admin alert: {name} ({phone}) on {wifi} expires in {days} day(s) on {expiry}. Voucher: {voucher}";
+
 export const TEMPLATE_PLACEHOLDERS = ["{name}", "{voucher}", "{wifi}", "{expiry}", "{days}", "{phone}"];
 
 export function renderTemplate(template: string, vars: Record<string, string | number>): string {

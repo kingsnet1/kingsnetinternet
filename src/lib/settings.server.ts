@@ -1,5 +1,9 @@
 /** Server-only access to the SMS provider credentials stored in the database. */
-import { DEFAULT_REMINDER_TEMPLATE, DEFAULT_VOUCHER_TEMPLATE } from "./templates";
+import {
+  DEFAULT_ADMIN_REMINDER_TEMPLATE,
+  DEFAULT_REMINDER_TEMPLATE,
+  DEFAULT_VOUCHER_TEMPLATE,
+} from "./templates";
 
 
 export type SmsCredentials = {
@@ -18,6 +22,8 @@ export type ReminderSettings = {
   reminder_days: number[];
   reminder_send_times: string[];
   reminder_timezone: string;
+  admin_phone: string | null;
+  admin_reminder_template: string;
 };
 
 const EMPTY: SmsCredentials = {
@@ -31,7 +37,7 @@ const EMPTY: SmsCredentials = {
 };
 
 const SELECT_COLUMNS =
-  "arkesel_api_key, arkesel_sender_id, nalo_auth_key, nalo_username, nalo_password, nalo_sender_id, test_phone, voucher_template, reminder_template, reminder_days, reminder_send_time, reminder_timezone";
+  "arkesel_api_key, arkesel_sender_id, nalo_auth_key, nalo_username, nalo_password, nalo_sender_id, test_phone, voucher_template, reminder_template, reminder_days, reminder_send_time, reminder_timezone, admin_phone, admin_reminder_template";
 
 async function readRow(): Promise<Record<string, unknown>> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -72,6 +78,9 @@ export async function readReminderSettings(): Promise<ReminderSettings> {
     reminder_days: days.length ? days : [3, 1],
     reminder_send_times: parsedTimes.length ? parsedTimes : ["08:00", "19:00"],
     reminder_timezone: (row["reminder_timezone"] as string) || "Africa/Accra",
+    admin_phone: (row["admin_phone"] as string) || null,
+    admin_reminder_template:
+      (row["admin_reminder_template"] as string) || DEFAULT_ADMIN_REMINDER_TEMPLATE,
   };
 }
 
