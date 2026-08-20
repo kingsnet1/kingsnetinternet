@@ -97,6 +97,8 @@ export type Database = {
       }
       sms_settings: {
         Row: {
+          admin_phone: string | null
+          admin_reminder_template: string
           arkesel_api_key: string | null
           arkesel_sender_id: string | null
           created_at: string
@@ -114,6 +116,8 @@ export type Database = {
           voucher_template: string | null
         }
         Insert: {
+          admin_phone?: string | null
+          admin_reminder_template?: string
           arkesel_api_key?: string | null
           arkesel_sender_id?: string | null
           created_at?: string
@@ -131,6 +135,8 @@ export type Database = {
           voucher_template?: string | null
         }
         Update: {
+          admin_phone?: string | null
+          admin_reminder_template?: string
           arkesel_api_key?: string | null
           arkesel_sender_id?: string | null
           created_at?: string
