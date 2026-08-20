@@ -1,5 +1,9 @@
 /** Server-only access to the SMS provider credentials stored in the database. */
-import { DEFAULT_REMINDER_TEMPLATE, DEFAULT_VOUCHER_TEMPLATE } from "./templates";
+import {
+  DEFAULT_ADMIN_REMINDER_TEMPLATE,
+  DEFAULT_REMINDER_TEMPLATE,
+  DEFAULT_VOUCHER_TEMPLATE,
+} from "./templates";
 
 
 export type SmsCredentials = {
@@ -18,6 +22,8 @@ export type ReminderSettings = {
   reminder_days: number[];
   reminder_send_times: string[];
   reminder_timezone: string;
+  admin_phone: string | null;
+  admin_reminder_template: string;
 };
 
 const EMPTY: SmsCredentials = {
