@@ -13,9 +13,9 @@ const settingsSchema = z.object({
   voucher_template: z.string().max(600).optional(),
   reminder_template: z.string().max(600).optional(),
   reminder_days: z.array(z.number().int().min(0).max(90)).max(6).optional(),
-  reminder_send_time: z
-    .string()
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+  reminder_send_times: z
+    .array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/))
+    .max(4)
     .optional(),
   reminder_timezone: z.string().max(60).optional(),
 });
@@ -36,7 +36,15 @@ export const saveSmsSettings = createServerFn({ method: "POST" })
     const { assertAdmin } = await import("./admin.server");
     await assertAdmin(context.supabase, context.userId);
     const { writeSmsSettings } = await import("./settings.server");
-    return writeSmsSettings(data as Record<string, unknown>);
+
+    // The database stores the times as a comma-separated string.
+    const payload: Record<string, unknown> = { ...data };
+    if (Array.isArray(payload["reminder_send_times"])) {
+      payload["reminder_send_time"] = (payload["reminder_send_times"] as string[]).join(",");
+      delete payload["reminder_send_times"];
+    }
+
+    return writeSmsSettings(payload);
   });
 
 export const sendTestSms = createServerFn({ method: "POST" })

@@ -97,8 +97,8 @@ export async function runExpiryReminders(
 
   if (options.respectSchedule) {
     const now = localTime(settings.reminder_timezone);
-    // The scheduler ticks hourly, so match on the hour of the configured send time.
-    if (now.slice(0, 2) !== settings.reminder_send_time.slice(0, 2)) {
+    // The scheduler ticks at the top of each configured hour, so match on the hour.
+    if (!settings.reminder_send_times.some((t) => t.slice(0, 2) === now.slice(0, 2))) {
       return { sent: 0, failed: 0, skipped: 0, ran: false };
     }
   }
