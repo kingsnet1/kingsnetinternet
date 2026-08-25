@@ -196,6 +196,9 @@ function Dashboard() {
             <Button variant="secondary" size="sm" onClick={sendReminders}>
               <BellRing className="size-4" /> Send due reminders
             </Button>
+            <Button variant="secondary" size="sm" onClick={() => setBroadcastOpen(true)}>
+              <Megaphone className="size-4" /> Broadcast SMS
+            </Button>
           </div>
         </div>
       </header>
@@ -318,6 +321,15 @@ function Dashboard() {
         stock={availableStock}
         onSaved={() => refetch()}
       />
+
+      <BroadcastDialog
+        open={broadcastOpen}
+        onOpenChange={setBroadcastOpen}
+        customers={customers}
+        subscriptions={subscriptions}
+        onSent={() => refetch()}
+      />
+
     </div>
   );
 }
