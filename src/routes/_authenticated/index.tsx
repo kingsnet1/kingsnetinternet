@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import logoAsset from "@/assets/kobicity-logo.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, LogOut, Plus, Settings } from "lucide-react";
+import { BellRing, LogOut, Megaphone, Plus, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { runRemindersNow } from "@/lib/sms.functions";
@@ -15,6 +15,7 @@ import {
   type VoucherStock,
 } from "@/lib/subscriptions";
 import { SubscriberDialog } from "@/components/SubscriberDialog";
+import { BroadcastDialog } from "@/components/BroadcastDialog";
 import { SubscriberCard } from "@/components/SubscriberCard";
 import { VoucherStockPanel } from "@/components/VoucherStockPanel";
 import { Button } from "@/components/ui/button";
@@ -64,6 +65,7 @@ function Dashboard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [renewing, setRenewing] = useState<Customer | null>(null);
   const [search, setSearch] = useState("");
 
