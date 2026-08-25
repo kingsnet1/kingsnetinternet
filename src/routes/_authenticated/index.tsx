@@ -83,14 +83,33 @@ function Dashboard() {
     return map;
   }, [subscriptions]);
 
-  const visible = customers.filter((c) => {
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    const vouchers = (byCustomer.get(c.id) ?? []).map((s) => s.voucher_code.toLowerCase());
-    return (
-      c.name.toLowerCase().includes(q) || c.phone.includes(q) || vouchers.some((v) => v.includes(q))
-    );
-  });
+  const statusRank: Record<ReturnType<typeof subscriptionStatus>, number> = {
+    active: 0,
+    expiring: 1,
+    expired: 2,
+    cancelled: 3,
+  };
+
+  const visible = customers
+    .filter((c) => {
+      const q = search.trim().toLowerCase();
+      if (!q) return true;
+      const vouchers = (byCustomer.get(c.id) ?? []).map((s) => s.voucher_code.toLowerCase());
+      return (
+        c.name.toLowerCase().includes(q) || c.phone.includes(q) || vouchers.some((v) => v.includes(q))
+      );
+    })
+    .sort((a, b) => {
+      const aSubs = byCustomer.get(a.id) ?? [];
+      const bSubs = byCustomer.get(b.id) ?? [];
+      const aLatest = [...aSubs].sort((x, y) => y.start_date.localeCompare(x.start_date))[0];
+      const bLatest = [...bSubs].sort((x, y) => y.start_date.localeCompare(x.start_date))[0];
+      const aStatus = aLatest ? subscriptionStatus(aLatest) : "cancelled";
+      const bStatus = bLatest ? subscriptionStatus(bLatest) : "cancelled";
+      const rankDiff = statusRank[aStatus] - statusRank[bStatus];
+      if (rankDiff !== 0) return rankDiff;
+      return a.name.localeCompare(b.name);
+    });
 
   const stats = useMemo(() => {
     let active = 0;
