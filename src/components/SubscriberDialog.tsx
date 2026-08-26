@@ -54,6 +54,8 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
   function reset() {
     setName(existing?.name ?? "");
     setPhone(existing?.phone ?? "");
+    setPhoneModel(existing?.phone_model ?? "");
+    setMacAddress(existing?.mac_address ?? "");
     setVoucher("");
     setWifiName("");
     setUseStock(true);
