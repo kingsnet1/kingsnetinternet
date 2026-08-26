@@ -1,8 +1,19 @@
 import { useState } from "react";
-import { Check, Copy, MessageCircle, Pencil, Phone, RefreshCw, Send } from "lucide-react";
+import { Check, Copy, MessageCircle, Pencil, Phone, RefreshCw, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { sendVoucherSms } from "@/lib/sms.functions";
+import { deleteCustomer } from "@/lib/customers.functions";
 import { EditSubscriberDialog } from "@/components/EditSubscriberDialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   daysRemaining,
   formatDate,
