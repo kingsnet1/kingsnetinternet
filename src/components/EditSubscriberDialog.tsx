@@ -32,6 +32,8 @@ export function EditSubscriberDialog({
 }: Props) {
   const [name, setName] = useState(customer.name);
   const [phone, setPhone] = useState(customer.phone);
+  const [phoneModel, setPhoneModel] = useState(customer.phone_model ?? "");
+  const [macAddress, setMacAddress] = useState(customer.mac_address ?? "");
   const [voucher, setVoucher] = useState(subscription.voucher_code);
   const [wifiName, setWifiName] = useState(subscription.wifi_name ?? "");
   const [startDate, setStartDate] = useState(subscription.start_date);
@@ -51,7 +53,12 @@ export function EditSubscriberDialog({
     try {
       const { error: custError } = await supabase
         .from("customers")
-        .update({ name: name.trim(), phone: phone.trim() })
+        .update({
+          name: name.trim(),
+          phone: phone.trim(),
+          phone_model: phoneModel.trim() || null,
+          mac_address: macAddress.trim() || null,
+        })
         .eq("id", customer.id);
       if (custError) throw custError;
 
@@ -105,6 +112,31 @@ export function EditSubscriberDialog({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 maxLength={20}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="edit-phone-model">Phone model</Label>
+              <Input
+                id="edit-phone-model"
+                value={phoneModel}
+                onChange={(e) => setPhoneModel(e.target.value)}
+                placeholder="Samsung A14"
+                maxLength={80}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-mac">MAC address</Label>
+              <Input
+                id="edit-mac"
+                value={macAddress}
+                onChange={(e) => setMacAddress(e.target.value.toUpperCase())}
+                placeholder="AA:BB:CC:DD:EE:FF"
+                maxLength={32}
+                className="font-mono"
+                autoComplete="off"
               />
             </div>
           </div>
