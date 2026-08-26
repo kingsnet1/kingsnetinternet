@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Check, Copy, Pencil, Phone, RefreshCw, Send } from "lucide-react";
+import { Check, Copy, MessageCircle, MessageSquare, Pencil, Phone, RefreshCw, Send } from "lucide-react";
 import { toast } from "sonner";
 import { sendVoucherSms } from "@/lib/sms.functions";
 import { EditSubscriberDialog } from "@/components/EditSubscriberDialog";
 import {
   daysRemaining,
   formatDate,
+  normalisePhone,
   statusLabel,
   subscriptionStatus,
   type Customer,
@@ -118,6 +119,18 @@ export function SubscriberCard({
         <div className="min-w-0">
           <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">WiFi</dt>
           <dd className="mt-1.5 truncate text-sm font-medium">{current.wifi_name || <span className="text-muted-foreground">—</span>}</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Phone model</dt>
+          <dd className="mt-1.5 truncate text-sm font-medium">
+            {customer.phone_model || <span className="text-muted-foreground">—</span>}
+          </dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">MAC address</dt>
+          <dd className="mt-1.5 truncate font-mono text-sm font-medium">
+            {customer.mac_address || <span className="font-sans text-muted-foreground">—</span>}
+          </dd>
         </div>
         <div className="min-w-0">
           <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Start date</dt>
