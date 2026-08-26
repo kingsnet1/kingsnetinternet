@@ -18,25 +18,31 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          mac_address: string | null
           name: string
           notes: string | null
           phone: string
+          phone_model: string | null
           updated_at: string
         }
         Insert: {
           created_at?: string
           id?: string
+          mac_address?: string | null
           name: string
           notes?: string | null
           phone: string
+          phone_model?: string | null
           updated_at?: string
         }
         Update: {
           created_at?: string
           id?: string
+          mac_address?: string | null
           name?: string
           notes?: string | null
           phone?: string
+          phone_model?: string | null
           updated_at?: string
         }
         Relationships: []
