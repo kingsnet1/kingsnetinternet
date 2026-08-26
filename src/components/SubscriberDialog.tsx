@@ -22,7 +22,13 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** When renewing, the customer is fixed. */
-  existing?: { id: string; name: string; phone: string } | null;
+  existing?: {
+    id: string;
+    name: string;
+    phone: string;
+    phone_model?: string | null;
+    mac_address?: string | null;
+  } | null;
   /** Unused voucher codes available for automatic assignment. */
   stock?: { id: string; code: string }[];
   onSaved: () => void;
