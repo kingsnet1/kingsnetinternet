@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Copy, MessageCircle, MessageSquare, Pencil, Phone, RefreshCw, Send } from "lucide-react";
+import { Check, Copy, MessageCircle, Pencil, Phone, RefreshCw, Send } from "lucide-react";
 import { toast } from "sonner";
 import { sendVoucherSms } from "@/lib/sms.functions";
 import { EditSubscriberDialog } from "@/components/EditSubscriberDialog";
