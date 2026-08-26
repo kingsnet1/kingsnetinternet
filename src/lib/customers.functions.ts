@@ -20,16 +20,7 @@ export const deleteCustomer = createServerFn({ method: "POST" })
 
     const subscriptionIds = subs?.map((s) => s.id) ?? [];
 
-    if (subscriptionIds.length > 0) {
-      await supabaseAdmin
-        .from("voucher_stock")
-        .update({
-          used: false,
-          subscription_id: null,
-          assigned_at: null,
-        })
-        .in("subscription_id", subscriptionIds);
-    }
+    // Keep used vouchers tied to historical subscriptions; do not return them to stock.
 
     await supabaseAdmin.from("sms_logs").delete().eq("customer_id", data.customerId);
     await supabaseAdmin.from("subscriptions").delete().eq("customer_id", data.customerId);
