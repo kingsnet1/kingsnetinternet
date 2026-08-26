@@ -76,11 +76,34 @@ export function SubscriberCard({
   return (
     <Card className="overflow-hidden rounded-2xl p-0 shadow-sm transition-shadow hover:shadow-md">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border-b border-border p-4 sm:p-5">
-        <div className="min-w-0 space-y-1">
+        <div className="min-w-0 space-y-1.5">
           <h3 className="truncate text-base font-semibold sm:text-lg">{customer.name}</h3>
-          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Phone className="size-3.5 shrink-0" /> <span className="truncate">{customer.phone}</span>
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={`tel:${customer.phone.replace(/\s/g, "")}`}
+              className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm font-medium text-primary underline-offset-4 transition-colors hover:bg-secondary hover:underline"
+              aria-label={`Call ${customer.phone}`}
+            >
+              <Phone className="size-3.5 shrink-0" />
+              <span className="truncate">{customer.phone}</span>
+            </a>
+            <a
+              href={`https://wa.me/${normalisePhone(customer.phone)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium transition-colors hover:bg-secondary"
+              aria-label={`Message ${customer.phone} on WhatsApp`}
+            >
+              <MessageCircle className="size-3.5" /> WhatsApp
+            </a>
+            <a
+              href={`sms:${customer.phone.replace(/\s/g, "")}`}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium transition-colors hover:bg-secondary"
+              aria-label={`Send an SMS to ${customer.phone}`}
+            >
+              <MessageSquare className="size-3.5" /> SMS
+            </a>
+          </div>
         </div>
         <Badge className={`${statusStyles[status]} shrink-0`}>{statusLabel(status)}</Badge>
       </div>
