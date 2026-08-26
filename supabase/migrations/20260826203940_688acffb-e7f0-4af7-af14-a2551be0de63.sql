@@ -1,0 +1,1 @@
+ALTER TABLE public.customers ADD COLUMN IF NOT EXISTS phone_model text, ADD COLUMN IF NOT EXISTS mac_address text;

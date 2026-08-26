@@ -22,7 +22,13 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** When renewing, the customer is fixed. */
-  existing?: { id: string; name: string; phone: string } | null;
+  existing?: {
+    id: string;
+    name: string;
+    phone: string;
+    phone_model?: string | null;
+    mac_address?: string | null;
+  } | null;
   /** Unused voucher codes available for automatic assignment. */
   stock?: { id: string; code: string }[];
   onSaved: () => void;
@@ -31,6 +37,8 @@ type Props = {
 export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onSaved }: Props) {
   const [name, setName] = useState(existing?.name ?? "");
   const [phone, setPhone] = useState(existing?.phone ?? "");
+  const [phoneModel, setPhoneModel] = useState(existing?.phone_model ?? "");
+  const [macAddress, setMacAddress] = useState(existing?.mac_address ?? "");
   const [voucher, setVoucher] = useState("");
   const [wifiName, setWifiName] = useState("");
   const [useStock, setUseStock] = useState(true);
@@ -46,6 +54,8 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
   function reset() {
     setName(existing?.name ?? "");
     setPhone(existing?.phone ?? "");
+    setPhoneModel(existing?.phone_model ?? "");
+    setMacAddress(existing?.mac_address ?? "");
     setVoucher("");
     setWifiName("");
     setUseStock(true);
@@ -63,6 +73,10 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
     setSaving(true);
     try {
       let customerId = existing?.id;
+      const device = {
+        phone_model: phoneModel.trim() || null,
+        mac_address: macAddress.trim() || null,
+      };
 
       if (!customerId) {
         const { data: found } = await supabase
@@ -73,16 +87,21 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
 
         if (found) {
           customerId = found.id;
-          await supabase.from("customers").update({ name: name.trim() }).eq("id", customerId);
+          await supabase
+            .from("customers")
+            .update({ name: name.trim(), ...device })
+            .eq("id", customerId);
         } else {
           const { data: created, error } = await supabase
             .from("customers")
-            .insert({ name: name.trim(), phone: phone.trim() })
+            .insert({ name: name.trim(), phone: phone.trim(), ...device })
             .select("id")
             .single();
           if (error) throw error;
           customerId = created.id;
         }
+      } else if (device.phone_model || device.mac_address) {
+        await supabase.from("customers").update(device).eq("id", customerId);
       }
 
       const { data: sub, error: subError } = await supabase
@@ -162,6 +181,31 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
                 disabled={!!existing}
                 placeholder="0244123456"
                 maxLength={20}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="phone-model">Phone model</Label>
+              <Input
+                id="phone-model"
+                value={phoneModel}
+                onChange={(e) => setPhoneModel(e.target.value)}
+                placeholder="Samsung A14"
+                maxLength={80}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="mac">MAC address</Label>
+              <Input
+                id="mac"
+                value={macAddress}
+                onChange={(e) => setMacAddress(e.target.value.toUpperCase())}
+                placeholder="AA:BB:CC:DD:EE:FF"
+                maxLength={32}
+                className="font-mono"
+                autoComplete="off"
               />
             </div>
           </div>

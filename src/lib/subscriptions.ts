@@ -5,6 +5,8 @@ export type Customer = {
   name: string;
   phone: string;
   notes: string | null;
+  phone_model: string | null;
+  mac_address: string | null;
   created_at: string;
 };
 
