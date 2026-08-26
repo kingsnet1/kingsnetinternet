@@ -1,8 +1,19 @@
 import { useState } from "react";
-import { Check, Copy, MessageCircle, Pencil, Phone, RefreshCw, Send } from "lucide-react";
+import { Check, Copy, MessageCircle, Pencil, Phone, RefreshCw, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { sendVoucherSms } from "@/lib/sms.functions";
+import { deleteCustomer } from "@/lib/customers.functions";
 import { EditSubscriberDialog } from "@/components/EditSubscriberDialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   daysRemaining,
   formatDate,
@@ -48,14 +59,18 @@ export function SubscriberCard({
   subscriptions,
   onRenew,
   onChanged,
+  onDeleted,
 }: {
   customer: Customer;
   subscriptions: Subscription[];
   onRenew: () => void;
   onChanged: () => void;
+  onDeleted: () => void;
 }) {
   const [sending, setSending] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const sorted = [...subscriptions].sort((a, b) => b.start_date.localeCompare(a.start_date));
   const current = sorted[0];
   const history = sorted.slice(1);
@@ -72,6 +87,20 @@ export function SubscriberCard({
     else toast.error(`Not sent: ${result.response}`);
     setSending(false);
     onChanged();
+  }
+
+  async function remove() {
+    setDeleting(true);
+    try {
+      await deleteCustomer({ data: { customerId: customer.id } });
+      toast.success("Subscriber deleted");
+      onDeleted();
+    } catch (err: any) {
+      toast.error(err?.message || "Could not delete subscriber");
+    } finally {
+      setDeleting(false);
+      setConfirmOpen(false);
+    }
   }
 
   return (
@@ -176,6 +205,15 @@ export function SubscriberCard({
         <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
           <Pencil className="size-4" /> Edit details
         </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="text-destructive hover:text-destructive"
+          onClick={() => setConfirmOpen(true)}
+          disabled={deleting}
+        >
+          <Trash2 className="size-4" /> {deleting ? "Deleting…" : "Delete"}
+        </Button>
       </div>
 
       {editing && (
@@ -187,6 +225,31 @@ export function SubscriberCard({
           onSaved={onChanged}
         />
       )}
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete subscriber?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove <strong>{customer.name}</strong>, all of their subscriptions,
+              SMS logs and any assigned stock vouchers will be returned to available stock.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                remove();
+              }}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? "Deleting…" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

@@ -262,6 +262,7 @@ function Dashboard() {
                   setDialogOpen(true);
                 }}
                 onChanged={() => refetch()}
+                onDeleted={() => refetch()}
               />
             ))}
           </TabsContent>
