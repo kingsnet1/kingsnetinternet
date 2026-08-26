@@ -69,6 +69,8 @@ export function SubscriberCard({
 }) {
   const [sending, setSending] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const sorted = [...subscriptions].sort((a, b) => b.start_date.localeCompare(a.start_date));
   const current = sorted[0];
   const history = sorted.slice(1);
@@ -85,6 +87,20 @@ export function SubscriberCard({
     else toast.error(`Not sent: ${result.response}`);
     setSending(false);
     onChanged();
+  }
+
+  async function remove() {
+    setDeleting(true);
+    try {
+      await deleteCustomer({ data: { customerId: customer.id } });
+      toast.success("Subscriber deleted");
+      onDeleted();
+    } catch (err: any) {
+      toast.error(err?.message || "Could not delete subscriber");
+    } finally {
+      setDeleting(false);
+      setConfirmOpen(false);
+    }
   }
 
   return (
