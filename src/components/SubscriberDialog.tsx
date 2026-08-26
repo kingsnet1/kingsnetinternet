@@ -185,6 +185,31 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
             </div>
           </div>
 
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="phone-model">Phone model</Label>
+              <Input
+                id="phone-model"
+                value={phoneModel}
+                onChange={(e) => setPhoneModel(e.target.value)}
+                placeholder="Samsung A14"
+                maxLength={80}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="mac">MAC address</Label>
+              <Input
+                id="mac"
+                value={macAddress}
+                onChange={(e) => setMacAddress(e.target.value.toUpperCase())}
+                placeholder="AA:BB:CC:DD:EE:FF"
+                maxLength={32}
+                className="font-mono"
+                autoComplete="off"
+              />
+            </div>
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="voucher">WiFi voucher / access code</Label>
 
