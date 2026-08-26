@@ -205,6 +205,15 @@ export function SubscriberCard({
         <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
           <Pencil className="size-4" /> Edit details
         </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="text-destructive hover:text-destructive"
+          onClick={() => setConfirmOpen(true)}
+          disabled={deleting}
+        >
+          <Trash2 className="size-4" /> {deleting ? "Deleting…" : "Delete"}
+        </Button>
       </div>
 
       {editing && (
@@ -216,6 +225,31 @@ export function SubscriberCard({
           onSaved={onChanged}
         />
       )}
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete subscriber?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove <strong>{customer.name}</strong>, all of their subscriptions,
+              SMS logs and any assigned stock vouchers will be returned to available stock.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                remove();
+              }}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? "Deleting…" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }
