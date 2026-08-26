@@ -59,11 +59,13 @@ export function SubscriberCard({
   subscriptions,
   onRenew,
   onChanged,
+  onDeleted,
 }: {
   customer: Customer;
   subscriptions: Subscription[];
   onRenew: () => void;
   onChanged: () => void;
+  onDeleted: () => void;
 }) {
   const [sending, setSending] = useState(false);
   const [editing, setEditing] = useState(false);
