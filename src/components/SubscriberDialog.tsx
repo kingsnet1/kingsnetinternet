@@ -73,6 +73,10 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
     setSaving(true);
     try {
       let customerId = existing?.id;
+      const device = {
+        phone_model: phoneModel.trim() || null,
+        mac_address: macAddress.trim() || null,
+      };
 
       if (!customerId) {
         const { data: found } = await supabase
@@ -83,16 +87,21 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
 
         if (found) {
           customerId = found.id;
-          await supabase.from("customers").update({ name: name.trim() }).eq("id", customerId);
+          await supabase
+            .from("customers")
+            .update({ name: name.trim(), ...device })
+            .eq("id", customerId);
         } else {
           const { data: created, error } = await supabase
             .from("customers")
-            .insert({ name: name.trim(), phone: phone.trim() })
+            .insert({ name: name.trim(), phone: phone.trim(), ...device })
             .select("id")
             .single();
           if (error) throw error;
           customerId = created.id;
         }
+      } else if (device.phone_model || device.mac_address) {
+        await supabase.from("customers").update(device).eq("id", customerId);
       }
 
       const { data: sub, error: subError } = await supabase
