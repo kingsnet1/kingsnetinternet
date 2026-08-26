@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Copy, MessageCircle, MessageSquare, Pencil, Phone, RefreshCw, Send } from "lucide-react";
+import { Check, Copy, MessageCircle, Pencil, Phone, RefreshCw, Send } from "lucide-react";
 import { toast } from "sonner";
 import { sendVoucherSms } from "@/lib/sms.functions";
 import { EditSubscriberDialog } from "@/components/EditSubscriberDialog";
@@ -96,13 +96,6 @@ export function SubscriberCard({
               aria-label={`Message ${customer.phone} on WhatsApp`}
             >
               <MessageCircle className="size-3.5" /> WhatsApp
-            </a>
-            <a
-              href={`sms:${customer.phone.replace(/\s/g, "")}`}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium transition-colors hover:bg-secondary"
-              aria-label={`Send an SMS to ${customer.phone}`}
-            >
-              <MessageSquare className="size-3.5" /> SMS
             </a>
           </div>
         </div>
