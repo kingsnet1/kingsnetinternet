@@ -97,13 +97,6 @@ export function SubscriberCard({
             >
               <MessageCircle className="size-3.5" /> WhatsApp
             </a>
-            <a
-              href={`sms:${customer.phone.replace(/\s/g, "")}`}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium transition-colors hover:bg-secondary"
-              aria-label={`Send an SMS to ${customer.phone}`}
-            >
-              <MessageSquare className="size-3.5" /> SMS
-            </a>
           </div>
         </div>
         <Badge className={`${statusStyles[status]} shrink-0`}>{statusLabel(status)}</Badge>
