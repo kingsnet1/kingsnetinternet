@@ -150,7 +150,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{existing ? `Renew — ${existing.name}` : "Add subscriber"}</DialogTitle>
           <DialogDescription>
