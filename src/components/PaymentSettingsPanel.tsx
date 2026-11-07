@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 const SECRET_FIELDS = [
   { key: "paystack_secret_key", label: "Paystack secret key", gw: "paystack" },
   { key: "junipay_client_id", label: "JuniPay client ID", gw: "junipay" },
-  { key: "junipay_token", label: "JuniPay API token", gw: "junipay" },
+  { key: "junipay_token", label: "JuniPay Direct API Access Key", gw: "junipay" },
   { key: "junipay_private_key", label: "JuniPay private key (optional)", gw: "junipay" },
 ] as const;
 
