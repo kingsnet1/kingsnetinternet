@@ -1,5 +1,5 @@
 /** Server-only: Paystack + JuniPay checkout, verification and order fulfilment. */
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, createSign, timingSafeEqual } from "node:crypto";
 
 export type PaymentSettings = {
   paystack_enabled: boolean;
@@ -32,8 +32,28 @@ export async function readPaymentSettings(): Promise<PaymentSettings> {
 /** Which gateway buyers use: the enabled one, Paystack first when both are on. */
 export function activeGateway(s: PaymentSettings): "paystack" | "junipay" | null {
   if (s.paystack_enabled && s.paystack_secret_key) return "paystack";
-  if (s.junipay_enabled && s.junipay_token && s.junipay_client_id) return "junipay";
+  if (s.junipay_enabled && (s.junipay_private_key || s.junipay_token) && s.junipay_client_id) return "junipay";
   return null;
+}
+
+/** JuniPay Direct Access API: https://www.junipayments.com/docs/api.html */
+export function junipayHeaders(settings: PaymentSettings) {
+  const privateKey = settings.junipay_private_key?.trim().replace(/\\n/g, "\n");
+  let token = settings.junipay_token?.trim();
+  if (privateKey) {
+    const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+    const payload = Buffer.from(JSON.stringify({ payload: "payload_example", iat: Math.floor(Date.now() / 1000) })).toString("base64url");
+    const unsigned = `${header}.${payload}`;
+    const signer = createSign("RSA-SHA256");
+    signer.update(unsigned);
+    token = `${unsigned}.${signer.sign(privateKey, "base64url")}`;
+  }
+  if (!token || !settings.junipay_client_id?.trim()) throw new Error("JuniPay credentials are missing");
+  return {
+    Authorization: `Bearer ${token}`,
+    clientid: settings.junipay_client_id.trim(),
+    "Content-Type": "application/json",
+  };
 }
 
 export type CheckoutResult =
@@ -76,11 +96,7 @@ export async function startCheckout(args: {
   // JuniPay direct mobile-money prompt.
   const res = await fetch("https://api.junipayments.com/payment", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${s.junipay_token}`,
-      clientid: s.junipay_client_id ?? "",
-      "Content-Type": "application/json",
-    },
+    headers: junipayHeaders(s),
     body: JSON.stringify({
       channel: "mobile_money",
       provider: args.network,
@@ -120,18 +136,14 @@ export async function verifyWithGateway(
     });
     const json = (await res.json()) as { data?: { status: string; amount: number } };
     const st = json.data?.status;
-    if (st === "success") return { status: "paid", amountPesewas: json.data!.amount };
+    if (st === "success" && json.data) return { status: "paid", amountPesewas: json.data.amount };
     if (st === "failed" || st === "abandoned" || st === "reversed") return { status: "failed" };
     return { status: "pending" };
   }
   if (gateway === "junipay" && gatewayRef) {
     const res = await fetch("https://api.junipayments.com/checktranstatus", {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${settings.junipay_token}`,
-        clientid: settings.junipay_client_id ?? "",
-        "Content-Type": "application/json",
-      },
+      headers: junipayHeaders(settings),
       body: JSON.stringify({ transID: gatewayRef }),
     });
     const text = (await res.text()).toLowerCase();
