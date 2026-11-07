@@ -18,16 +18,16 @@ import { PaymentSettingsPanel } from "@/components/PaymentSettingsPanel";
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
-      { title: "SMS Settings — WiFi Voucher Manager" },
+      { title: "Payment & SMS Settings — KobicityWiFi" },
       {
         name: "description",
         content:
-          "Store your Arkesel and Nalo SMS credentials, customise the voucher and reminder messages and set the reminder schedule.",
+          "Configure Paystack and JuniPay payments, SMS credentials, voucher packages and expiry reminders for KobicityWiFi.",
       },
-      { property: "og:title", content: "SMS Settings — WiFi Voucher Manager" },
+      { property: "og:title", content: "Payment & SMS Settings — KobicityWiFi" },
       {
         property: "og:description",
-        content: "Configure SMS credentials, message templates and the reminder schedule.",
+        content: "Manage KobicityWiFi payments, SMS credentials, packages and reminder schedules.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -175,9 +175,9 @@ function SettingsPage() {
             <ArrowLeft className="size-5" />
           </Link>
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-semibold sm:text-xl">SMS settings</h1>
+            <h1 className="truncate text-lg font-semibold sm:text-xl">Settings</h1>
             <p className="truncate text-xs opacity-70 sm:text-sm">
-              Credentials · message templates · reminder schedule
+              Payments · packages · SMS · account
             </p>
           </div>
         </div>
@@ -192,11 +192,11 @@ function SettingsPage() {
 
         {isLoading && <p className="text-sm text-muted-foreground">Loading settings…</p>}
 
+        <PaymentSettingsPanel />
+
         <ChangePasswordPanel />
 
         <PackagesPanel />
-
-        <PaymentSettingsPanel />
 
         <WifiNetworksPanel />
 

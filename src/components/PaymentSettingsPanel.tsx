@@ -17,10 +17,10 @@ const SECRET_FIELDS = [
 ] as const;
 
 export function PaymentSettingsPanel() {
-  const { data, refetch } = useQuery({ queryKey: ["payment-settings"], queryFn: () => getPaymentSettings() });
+  const { data, refetch, isPending, error } = useQuery({ queryKey: ["payment-settings"], queryFn: () => getPaymentSettings() });
   const [values, setValues] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const origin = "https://buywifi.lovable.app";
 
   async function save(patch: Record<string, unknown>) {
     setSaving(true);
@@ -53,16 +53,31 @@ export function PaymentSettingsPanel() {
         </span>
       </div>
 
+      {isPending && <p className="text-sm text-muted-foreground">Loading payment settings…</p>}
+      {error && (
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>Could not load payment settings. {error.message}</p>
+          <Button variant="outline" size="sm" onClick={() => void refetch()}>Retry</Button>
+        </div>
+      )}
+
       {(["paystack", "junipay"] as const).map((gw) => (
         <div key={gw} className="space-y-3 rounded-xl border border-border p-3">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium capitalize">{gw === "junipay" ? "JuniPay" : "Paystack"}</p>
             <Switch
               checked={!!data?.[`${gw}_enabled`]}
+              disabled={saving || isPending || !!error}
               onCheckedChange={(v) => save({ [`${gw}_enabled`]: v })}
               aria-label={`Enable ${gw}`}
             />
           </div>
+          {gw === "paystack" && (
+            <div className="space-y-2 text-sm text-muted-foreground">
+              <p>In your Paystack dashboard, open <strong className="text-foreground">Settings → API Keys & Webhooks</strong> and copy your Secret Key below.</p>
+              <p>Use <code>sk_test_…</code> for testing or <code>sk_live_…</code> for real payments. This integration only needs the Secret Key, not the Public Key.</p>
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             {SECRET_FIELDS.filter((f) => f.gw === gw).map((f) => (
               <div key={f.key} className="min-w-0 space-y-1.5">
@@ -73,7 +88,7 @@ export function PaymentSettingsPanel() {
                   autoComplete="off"
                   value={values[f.key] ?? ""}
                   onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
-                  placeholder={data?.[f.key] ? `Saved: ${data[f.key]}` : "Not set"}
+                  placeholder={data?.[f.key] ? `Saved: ${data[f.key]}` : f.key === "paystack_secret_key" ? "sk_test_… or sk_live_…" : "Not set"}
                 />
               </div>
             ))}
@@ -91,28 +106,33 @@ export function PaymentSettingsPanel() {
         />
       </div>
 
-      <Button onClick={() => save(values)} disabled={saving || Object.keys(values).length === 0}>
+      <Button onClick={() => save(values)} disabled={saving || isPending || !!error || Object.keys(values).length === 0}>
         {saving ? "Saving…" : "Save payment settings"}
       </Button>
 
       <div className="space-y-2 rounded-xl bg-muted p-3">
-        <p className="text-xs text-muted-foreground">Paste these into each gateway's dashboard (use your published site address):</p>
+        <p className="text-xs text-muted-foreground">Save your key, then enable Paystack above. Paste the Paystack webhook URL below into Paystack's Webhook URL field for the matching test or live mode.</p>
         {hooks.map((h) => (
-          <button
+          <Button
             key={h.l}
             type="button"
-            onClick={() => {
-              void navigator.clipboard.writeText(h.u);
-              toast.success("Copied");
+            variant="outline"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(h.u);
+                toast.success("Copied");
+              } catch {
+                toast.error("Could not copy. Select and copy the URL below.");
+              }
             }}
-            className="flex w-full items-center justify-between gap-2 rounded-lg bg-card px-3 py-2 text-left text-xs"
+            className="flex h-auto w-full items-center justify-between gap-2 whitespace-normal px-3 py-2 text-left text-xs"
           >
             <span className="min-w-0">
               <span className="block font-medium">{h.l}</span>
-              <span className="block truncate font-mono text-muted-foreground">{h.u}</span>
+              <span className="block break-all font-mono text-muted-foreground">{h.u}</span>
             </span>
             <Copy className="size-3.5 shrink-0" />
-          </button>
+          </Button>
         ))}
       </div>
     </Card>
