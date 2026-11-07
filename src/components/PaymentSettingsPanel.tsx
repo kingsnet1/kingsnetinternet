@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { normalizePrivateKey, PRIVATE_KEY_ERROR } from "@/lib/payment-key";
 
 const SECRET_FIELDS = [
   { key: "paystack_secret_key", label: "Paystack secret key", gw: "paystack" },
@@ -20,12 +21,22 @@ export function PaymentSettingsPanel() {
   const { data, refetch } = useQuery({ queryKey: ["payment-settings"], queryFn: () => getPaymentSettings() });
   const [values, setValues] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [keyError, setKeyError] = useState<string | null>(null);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
   async function save(patch: Record<string, unknown>) {
+    if (typeof patch["junipay_private_key"] === "string" && normalizePrivateKey(patch["junipay_private_key"]) === null) {
+      setKeyError(PRIVATE_KEY_ERROR);
+      return;
+    }
     setSaving(true);
     try {
-      await savePaymentSettings({ data: patch });
+      const result = await savePaymentSettings({ data: patch });
+      if (!result.ok) {
+        setKeyError(result.error);
+        return;
+      }
+      setKeyError(null);
       toast.success("Payment settings saved.");
       setValues({});
       refetch();
@@ -72,9 +83,17 @@ export function PaymentSettingsPanel() {
                   type={f.key === "junipay_client_id" ? "text" : "password"}
                   autoComplete="off"
                   value={values[f.key] ?? ""}
-                  onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+                  onChange={(e) => {
+                    setValues((v) => ({ ...v, [f.key]: e.target.value }));
+                    if (f.key === "junipay_private_key") setKeyError(null);
+                  }}
+                  aria-invalid={f.key === "junipay_private_key" && !!keyError}
+                  aria-describedby={f.key === "junipay_private_key" && keyError ? "junipay-key-error" : undefined}
                   placeholder={data?.[f.key] ? `Saved: ${data[f.key]}` : "Not set"}
                 />
+                {f.key === "junipay_private_key" && keyError && (
+                  <p id="junipay-key-error" role="alert" className="text-sm text-destructive">{keyError}</p>
+                )}
               </div>
             ))}
           </div>
