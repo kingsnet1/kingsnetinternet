@@ -215,3 +215,52 @@ body {
   border: 1px solid color-mix(in oklab, var(--sidebar-foreground) 14%, transparent);
   backdrop-filter: blur(14px);
 }
+
+/* ---------- Storefront ---------- */
+:root {
+  --shop-bg: oklch(0.16 0.04 260);
+  --shop-surface: oklch(0.22 0.05 258);
+  --shop-fg: oklch(0.98 0.01 230);
+  --tier-1: linear-gradient(140deg, oklch(0.72 0.17 165), oklch(0.6 0.16 200));
+  --tier-2: linear-gradient(140deg, oklch(0.8 0.16 75), oklch(0.68 0.2 40));
+  --tier-3: linear-gradient(140deg, oklch(0.68 0.22 340), oklch(0.58 0.22 295));
+  --tier-4: linear-gradient(140deg, oklch(0.7 0.16 230), oklch(0.55 0.2 265));
+  --shop-glow: oklch(0.8 0.15 200);
+}
+@theme inline {
+  --color-shop-bg: var(--shop-bg);
+  --color-shop-surface: var(--shop-surface);
+  --color-shop-fg: var(--shop-fg);
+  --color-shop-glow: var(--shop-glow);
+}
+@utility tier-1 { background: var(--tier-1); }
+@utility tier-2 { background: var(--tier-2); }
+@utility tier-3 { background: var(--tier-3); }
+@utility tier-4 { background: var(--tier-4); }
+@utility shop-grid {
+  background-image: linear-gradient(color-mix(in oklab, var(--shop-fg) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--shop-fg) 6%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
+}
+@utility animate-ring {
+  animation: shop-ring 3s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+@utility animate-float {
+  animation: shop-float 6s ease-in-out infinite;
+}
+@utility animate-marquee {
+  animation: shop-marquee 22s linear infinite;
+}
+@utility text-shimmer {
+  background: linear-gradient(90deg, var(--shop-glow), oklch(0.85 0.16 75), oklch(0.75 0.2 340), var(--shop-glow));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shop-shimmer 6s linear infinite;
+}
+@keyframes shop-ring { 0% { transform: scale(0.6); opacity: 0.7 } 100% { transform: scale(2.4); opacity: 0 } }
+@keyframes shop-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-12px) } }
+@keyframes shop-marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+@keyframes shop-shimmer { from { background-position: 0% 50% } to { background-position: 300% 50% } }
