@@ -8,12 +8,13 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 
 const SECRET_FIELDS = [
   { key: "paystack_secret_key", label: "Paystack secret key", gw: "paystack" },
   { key: "junipay_client_id", label: "JuniPay client ID", gw: "junipay" },
   { key: "junipay_token", label: "JuniPay Direct API Access Key", gw: "junipay" },
-  { key: "junipay_private_key", label: "JuniPay private key (optional)", gw: "junipay" },
+  { key: "junipay_private_key", label: "JuniPay RSA private key", gw: "junipay" },
 ] as const;
 
 export function PaymentSettingsPanel() {
@@ -78,18 +79,31 @@ export function PaymentSettingsPanel() {
               <p>Use <code>sk_test_…</code> for testing or <code>sk_live_…</code> for real payments. This integration only needs the Secret Key, not the Public Key.</p>
             </div>
           )}
+          {gw === "junipay" && data?.junipay_configuration_error && (
+            <p role="alert" className="text-sm text-destructive">{data.junipay_configuration_error}</p>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             {SECRET_FIELDS.filter((f) => f.gw === gw).map((f) => (
               <div key={f.key} className="min-w-0 space-y-1.5">
                 <Label htmlFor={f.key}>{f.label}</Label>
-                <Input
+                {f.key === "junipay_private_key" ? (
+                  <Textarea
+                    id={f.key}
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={values[f.key] ?? ""}
+                    onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+                    placeholder={data?.[f.key] ? "Replace saved RSA private key" : "Complete PEM private key, including BEGIN and END lines"}
+                    className="min-h-32 font-mono text-xs"
+                  />
+                ) : <Input
                   id={f.key}
                   type={f.key === "junipay_client_id" ? "text" : "password"}
                   autoComplete="off"
                   value={values[f.key] ?? ""}
                   onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
                   placeholder={data?.[f.key] ? `Saved: ${data[f.key]}` : f.key === "paystack_secret_key" ? "sk_test_… or sk_live_…" : "Not set"}
-                />
+                />}
               </div>
             ))}
           </div>

@@ -1,6 +1,6 @@
 import { generateKeyPairSync, createVerify } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { activeGateway, junipayHeaders, startCheckout, verifyWithGateway, type PaymentSettings } from "./payments.server";
+import { activeGateway, junipayHeaders, startCheckout, validateJunipayPrivateKey, PaymentConfigurationError, verifyWithGateway, type PaymentSettings } from "./payments.server";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const settings: PaymentSettings = {
@@ -26,6 +26,26 @@ function assertSignedToken(headers: HeadersInit | undefined) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("JuniPay Direct Access authorization", () => {
+  it("rejects a short access key saved as a private key before contacting JuniPay", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(startCheckout({ gateway: "junipay", settings: { ...settings, junipay_private_key: "invalid-key-value" },
+      reference: "TEST123", amountPesewas: 200, phone: "0240000000", network: "mtn",
+      description: "3 hours", callbackUrl: "https://example.com/callback" })).rejects.toBeInstanceOf(PaymentConfigurationError);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("normalizes escaped line breaks in a complete RSA private key", () => {
+    const pem = settings.junipay_private_key ?? "";
+    expect(validateJunipayPrivateKey(pem.replace(/\n/g, "\\n"))).toBe(pem.trim());
+  });
+
+  it("rejects non-RSA private keys", () => {
+    const { privateKey: ecKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+    expect(() => validateJunipayPrivateKey(ecKey.export({ type: "pkcs8", format: "pem" }).toString()))
+      .toThrow(PaymentConfigurationError);
+  });
+
   it("signs a token with the private key instead of reusing a stale token", () => {
     assertSignedToken(junipayHeaders(settings));
   });

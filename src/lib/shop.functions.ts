@@ -37,7 +37,7 @@ export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => orderSchema.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { readPaymentSettings, activeGateway, startCheckout } = await import("./payments.server");
+    const { readPaymentSettings, activeGateway, startCheckout, PaymentConfigurationError } = await import("./payments.server");
     const settings = await readPaymentSettings();
     const gateway = activeGateway(settings);
     if (!gateway) return { ok: false as const, error: "Online payment is not available right now." };
@@ -99,7 +99,9 @@ export const createOrder = createServerFn({ method: "POST" })
     } catch (err) {
       console.error("checkout failed", err);
       await supabaseAdmin.from("orders").update({ status: "failed" }).eq("id", order.id);
-      return { ok: false as const, error: "The payment service did not respond. Please try again." };
+      return { ok: false as const, error: err instanceof PaymentConfigurationError
+        ? "JuniPay is not configured correctly. Please contact KobicityWiFi or try again after the payment settings are updated."
+        : "The payment service did not respond. Please try again." };
     }
   });
 
@@ -140,8 +142,13 @@ export const getPaymentSettings = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { assertAdmin } = await import("./admin.server");
     await assertAdmin(context.supabase, context.userId);
-    const { readPaymentSettings, activeGateway } = await import("./payments.server");
+    const { readPaymentSettings, activeGateway, validateJunipayPrivateKey } = await import("./payments.server");
     const s = await readPaymentSettings();
+    let junipay_configuration_error: string | null = null;
+    if (s.junipay_private_key) {
+      try { validateJunipayPrivateKey(s.junipay_private_key); }
+      catch (error) { junipay_configuration_error = error instanceof Error ? error.message : "Invalid JuniPay private key."; }
+    }
     return {
       paystack_enabled: s.paystack_enabled,
       paystack_secret_key: mask(s.paystack_secret_key),
@@ -149,6 +156,7 @@ export const getPaymentSettings = createServerFn({ method: "GET" })
       junipay_client_id: s.junipay_client_id,
       junipay_token: mask(s.junipay_token),
       junipay_private_key: mask(s.junipay_private_key),
+      junipay_configuration_error,
       wifi_name: s.wifi_name,
       active: activeGateway(s),
     };
@@ -161,6 +169,10 @@ export const savePaymentSettings = createServerFn({ method: "POST" })
     const { assertAdmin } = await import("./admin.server");
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.junipay_private_key?.trim()) {
+      const { validateJunipayPrivateKey } = await import("./payments.server");
+      data.junipay_private_key = validateJunipayPrivateKey(data.junipay_private_key);
+    }
     const patch: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(data)) {
       if (v === undefined) continue;

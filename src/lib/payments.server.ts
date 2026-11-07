@@ -1,5 +1,5 @@
 /** Server-only: Paystack + JuniPay checkout, verification and order fulfilment. */
-import { createHmac, createSign, timingSafeEqual } from "node:crypto";
+import { createHmac, createPrivateKey, createSign, timingSafeEqual } from "node:crypto";
 
 export type PaymentSettings = {
   paystack_enabled: boolean;
@@ -37,8 +37,23 @@ export function activeGateway(s: PaymentSettings): "paystack" | "junipay" | null
 }
 
 /** JuniPay Direct Access API: https://www.junipayments.com/docs/api.html */
+export class PaymentConfigurationError extends Error {}
+
+export function validateJunipayPrivateKey(value: string) {
+  const key = value.replace(/\\n/g, "\n").trim();
+  try {
+    const parsed = createPrivateKey(key);
+    if (parsed.asymmetricKeyType !== "rsa") throw new Error("RSA required");
+    return key;
+  } catch {
+    throw new PaymentConfigurationError("JuniPay needs the complete RSA private key from Getting Started in your JuniPay dashboard, including the BEGIN and END lines. A Direct API Access Key is not an RSA private key.");
+  }
+}
+
 export function junipayHeaders(settings: PaymentSettings) {
-  const privateKey = settings.junipay_private_key?.trim().replace(/\\n/g, "\n");
+  const privateKey = settings.junipay_private_key?.trim()
+    ? validateJunipayPrivateKey(settings.junipay_private_key)
+    : null;
   let token = settings.junipay_token?.trim();
   if (privateKey) {
     const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
