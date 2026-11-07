@@ -34,6 +34,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-glow: var(--primary-glow);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -68,46 +69,57 @@
 }
 
 :root {
-  --radius: 0.75rem;
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.9rem;
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
-  --background: oklch(0.982 0.008 95);
-  --foreground: oklch(0.24 0.03 200);
+  /* Ocean Deep: navy surfaces, signal-cyan accents (matches the blue K logo) */
+  --background: oklch(0.975 0.008 230);
+  --foreground: oklch(0.22 0.05 250);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.03 200);
+  --card-foreground: oklch(0.22 0.05 250);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.03 200);
-  --primary: oklch(0.44 0.09 195);
-  --primary-foreground: oklch(0.985 0.01 95);
-  --secondary: oklch(0.94 0.02 190);
-  --secondary-foreground: oklch(0.3 0.05 197);
-  --muted: oklch(0.955 0.012 100);
-  --muted-foreground: oklch(0.52 0.02 200);
-  --accent: oklch(0.78 0.15 78);
-  --accent-foreground: oklch(0.25 0.05 60);
-  --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.985 0.01 95);
-  --success: oklch(0.6 0.13 155);
-  --success-foreground: oklch(0.985 0.01 95);
-  --warning: oklch(0.75 0.15 70);
+  --popover-foreground: oklch(0.22 0.05 250);
+  --primary: oklch(0.52 0.15 250);
+  --primary-foreground: oklch(0.99 0.005 230);
+  --primary-glow: oklch(0.75 0.13 200);
+  --secondary: oklch(0.94 0.025 220);
+  --secondary-foreground: oklch(0.3 0.08 250);
+  --muted: oklch(0.955 0.012 230);
+  --muted-foreground: oklch(0.52 0.03 245);
+  --accent: oklch(0.78 0.13 195);
+  --accent-foreground: oklch(0.2 0.05 250);
+  --destructive: oklch(0.58 0.21 25);
+  --destructive-foreground: oklch(0.99 0.005 230);
+  --success: oklch(0.64 0.15 160);
+  --success-foreground: oklch(0.99 0.005 230);
+  --warning: oklch(0.78 0.15 75);
   --warning-foreground: oklch(0.25 0.05 60);
-  --border: oklch(0.9 0.015 180);
-  --input: oklch(0.9 0.015 180);
-  --ring: oklch(0.44 0.09 195);
-  --chart-1: oklch(0.44 0.09 195);
-  --chart-2: oklch(0.78 0.15 78);
-  --chart-3: oklch(0.6 0.13 155);
-  --chart-4: oklch(0.55 0.2 27);
-  --chart-5: oklch(0.52 0.02 200);
-  --sidebar: oklch(0.28 0.05 197);
-  --sidebar-foreground: oklch(0.96 0.01 95);
-  --sidebar-primary: oklch(0.78 0.15 78);
-  --sidebar-primary-foreground: oklch(0.25 0.05 60);
-  --sidebar-accent: oklch(0.34 0.05 197);
-  --sidebar-accent-foreground: oklch(0.96 0.01 95);
-  --sidebar-border: oklch(0.34 0.05 197);
-  --sidebar-ring: oklch(0.78 0.15 78);
+  --border: oklch(0.9 0.02 230);
+  --input: oklch(0.9 0.02 230);
+  --ring: oklch(0.52 0.15 250);
+  --chart-1: oklch(0.52 0.15 250);
+  --chart-2: oklch(0.75 0.13 200);
+  --chart-3: oklch(0.64 0.15 160);
+  --chart-4: oklch(0.58 0.21 25);
+  --chart-5: oklch(0.52 0.03 245);
+  --sidebar: oklch(0.2 0.06 255);
+  --sidebar-foreground: oklch(0.97 0.01 230);
+  --sidebar-primary: oklch(0.8 0.13 195);
+  --sidebar-primary-foreground: oklch(0.2 0.06 255);
+  --sidebar-accent: oklch(0.28 0.07 255);
+  --sidebar-accent-foreground: oklch(0.97 0.01 230);
+  --sidebar-border: oklch(0.32 0.06 255);
+  --sidebar-ring: oklch(0.8 0.13 195);
+
+  --gradient-hero:
+    radial-gradient(60% 80% at 85% 0%, color-mix(in oklab, var(--primary-glow) 45%, transparent), transparent 70%),
+    radial-gradient(50% 70% at 0% 100%, color-mix(in oklab, var(--primary) 55%, transparent), transparent 70%),
+    linear-gradient(160deg, oklch(0.24 0.08 255), var(--sidebar) 60%);
+  --gradient-primary: linear-gradient(135deg, var(--primary), var(--primary-glow));
+  --shadow-soft: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0 8px 24px -12px color-mix(in oklab, var(--primary) 25%, transparent);
+  --shadow-glow: 0 16px 40px -14px color-mix(in oklab, var(--primary) 55%, transparent);
 }
 
 
@@ -167,4 +179,39 @@ html,
 body {
   overflow-x: hidden;
   max-width: 100%;
+}
+
+/* Deep ocean hero surface with soft signal glows and a faint dot grid. */
+@utility bg-hero {
+  background: var(--gradient-hero);
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(color-mix(in oklab, var(--sidebar-foreground) 12%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+    pointer-events: none;
+  }
+}
+
+@utility bg-gradient-primary {
+  background: var(--gradient-primary);
+}
+
+@utility shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+
+@utility shadow-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+@utility glass {
+  background: color-mix(in oklab, var(--sidebar-foreground) 8%, transparent);
+  border: 1px solid color-mix(in oklab, var(--sidebar-foreground) 14%, transparent);
+  backdrop-filter: blur(14px);
 }

@@ -169,7 +169,7 @@ function SettingsPage() {
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
-      <header className="bg-sidebar text-sidebar-foreground">
+      <header className="bg-hero overflow-hidden text-sidebar-foreground">
         <div className="mx-auto grid max-w-3xl grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 py-5 sm:px-6 sm:py-6">
           <Link to="/admin" className="shrink-0 opacity-80 transition-opacity hover:opacity-100">
             <ArrowLeft className="size-5" />

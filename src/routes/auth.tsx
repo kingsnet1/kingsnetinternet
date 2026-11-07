@@ -62,7 +62,7 @@ function AuthPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-sidebar px-4 py-10">
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-hero px-4 py-10">
       <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-sidebar-primary/20 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -left-24 size-80 rounded-full bg-primary/30 blur-3xl" />
 

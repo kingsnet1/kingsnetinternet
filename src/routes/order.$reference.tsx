@@ -57,7 +57,7 @@ function OrderPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-sidebar px-4 py-10 text-sidebar-foreground">
+    <div className="flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-hero px-4 py-10 text-sidebar-foreground">
       <div className="w-full max-w-md space-y-5">
         <Link to="/" className="inline-flex items-center gap-1 text-sm opacity-70 hover:opacity-100">
           <ArrowLeft className="size-4" /> Packages

@@ -75,7 +75,7 @@ function Shop() {
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
-      <section className="relative overflow-hidden bg-sidebar text-sidebar-foreground">
+      <section className="bg-hero overflow-hidden text-sidebar-foreground">
         <div className="pointer-events-none absolute -left-24 -top-24 size-96 rounded-full bg-sidebar-primary/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 right-0 size-80 rounded-full bg-primary/30 blur-3xl" />
         <div className="relative mx-auto max-w-5xl px-4 pb-24 pt-6 sm:px-6">

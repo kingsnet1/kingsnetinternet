@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import logoAsset from "@/assets/kobicity-logo.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, LogOut, Megaphone, Plus, Settings, Store } from "lucide-react";
+import { BellRing, LogOut, Megaphone, Plus, Settings, Store, Users, Wifi, WifiOff, Clock, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { runRemindersNow } from "@/lib/sms.functions";
@@ -147,9 +147,8 @@ function Dashboard() {
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
-      <header className="relative overflow-hidden bg-sidebar text-sidebar-foreground">
-        <div className="pointer-events-none absolute -top-24 right-0 size-64 rounded-full bg-sidebar-primary/15 blur-3xl" />
-        <div className="relative mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
+      <header className="bg-hero overflow-hidden text-sidebar-foreground">
+                <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-5 sm:px-6 sm:pt-6">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card p-1">
@@ -160,25 +159,28 @@ function Dashboard() {
                 />
               </span>
               <div className="min-w-0">
-                <h1 className="truncate text-lg font-semibold sm:text-xl">KobicityWiFi Manager</h1>
+                <h1 className="truncate font-display text-lg font-bold tracking-tight sm:text-2xl">KobicityWiFi Manager</h1>
                 <p className="truncate text-xs opacity-70 sm:text-sm">
                   Manual vouchers · SMS delivery · expiry tracking
                 </p>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <Button variant="secondary" size="icon" asChild aria-label="Open shop">
+              <Button variant="ghost"
+                className="glass rounded-xl text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" size="icon" asChild aria-label="Open shop">
                 <Link to="/">
                   <Store className="size-4" />
                 </Link>
               </Button>
-              <Button variant="secondary" size="icon" asChild aria-label="Settings">
+              <Button variant="ghost"
+                className="glass rounded-xl text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" size="icon" asChild aria-label="Settings">
                 <Link to="/settings">
                   <Settings className="size-4" />
                 </Link>
               </Button>
               <Button
-                variant="secondary"
+                variant="ghost"
+                className="glass rounded-xl text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
                 size="icon"
                 onClick={signOut}
                 aria-label="Sign out"
@@ -199,10 +201,12 @@ function Dashboard() {
             >
               <Plus className="size-4" /> Add subscriber
             </Button>
-            <Button variant="secondary" size="sm" onClick={sendReminders}>
+            <Button variant="ghost"
+                className="glass rounded-xl text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" size="sm" onClick={sendReminders}>
               <BellRing className="size-4" /> Send due reminders
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => setBroadcastOpen(true)}>
+            <Button variant="ghost"
+                className="glass rounded-xl text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" size="sm" onClick={() => setBroadcastOpen(true)}>
               <Megaphone className="size-4" /> Broadcast SMS
             </Button>
           </div>
@@ -210,22 +214,27 @@ function Dashboard() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-        <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+        <section className="-mt-14 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
           {[
-            { label: "Subscribers", value: stats.total },
-            { label: "Active", value: stats.active },
-            { label: "Expiring soon", value: stats.expiring },
-            { label: "Expired", value: stats.expired },
-            { label: "Vouchers in stock", value: availableStock.length },
-          ].map((s) => (
+            { label: "Subscribers", value: stats.total, icon: Users, tone: "text-primary" },
+            { label: "Active", value: stats.active, icon: Wifi, tone: "text-success" },
+            { label: "Expiring soon", value: stats.expiring, icon: Clock, tone: "text-warning" },
+            { label: "Expired", value: stats.expired, icon: WifiOff, tone: "text-destructive" },
+            { label: "Vouchers in stock", value: availableStock.length, icon: Ticket, tone: "text-accent" },
+          ].map((s, i) => (
             <Card
               key={s.label}
-              className="rounded-2xl border-border/60 p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5"
+              style={{ animationDelay: `${i * 50}ms` }}
+              className={`group relative animate-in fade-in slide-in-from-bottom-3 overflow-hidden p-4 transition-all hover:-translate-y-0.5 hover:shadow-glow sm:p-5 ${i === 4 ? "col-span-2 lg:col-span-1" : ""}`}
             >
-              <p className="truncate text-[11px] uppercase tracking-wide text-muted-foreground">
+              <s.icon className={`absolute -right-3 -top-3 size-16 opacity-10 transition-transform group-hover:scale-110 ${s.tone}`} />
+              <span className={`flex size-8 items-center justify-center rounded-xl bg-muted ${s.tone}`}>
+                <s.icon className="size-4" />
+              </span>
+              <p className="mt-3 truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 {s.label}
               </p>
-              <p className="mt-1 text-2xl font-semibold sm:text-3xl">{s.value}</p>
+              <p className="font-display text-3xl font-bold tracking-tight">{s.value}</p>
             </Card>
           ))}
         </section>
