@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
-import { Download, FileUp, Trash2, Upload } from "lucide-react";
+import { Download, FileUp, Search, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { VoucherStock } from "@/lib/subscriptions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -31,10 +32,16 @@ export function VoucherStockPanel({
 }) {
   const [bulk, setBulk] = useState("");
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const { data: pkgs = [] } = usePackages();
   const [pkgId, setPkgId] = useState<string>("");
   const currentPkg = pkgId || pkgs[0]?.id || "";
+
+  const query = search.trim().toUpperCase();
+  const matches = query ? stock.filter((v) => v.code.toUpperCase().includes(query)) : [];
+  const pkgName = (id: string | null) =>
+    pkgs.find((p) => p.id === id)?.name ?? "No package";
 
   const inPkg = stock.filter((v) => (v.package_id ?? "") === currentPkg);
   const available = inPkg.filter((v) => !v.used);
@@ -96,6 +103,50 @@ export function VoucherStockPanel({
 
   return (
     <div className="space-y-4">
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search a voucher code to see its package…"
+          className="bg-card pl-9 font-mono"
+        />
+      </div>
+
+      {query && (
+        <Card className="p-5">
+          <p className="mb-3 font-medium">
+            {matches.length === 0
+              ? `No voucher matches “${search.trim()}”`
+              : `${matches.length} voucher(s) matching “${search.trim()}”`}
+          </p>
+          {matches.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {matches.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => {
+                    if (v.package_id) setPkgId(v.package_id);
+                    setSearch("");
+                  }}
+                  title="Show this package"
+                  className="inline-flex items-center gap-2 rounded-md border border-border bg-muted px-2.5 py-1 text-sm transition-colors hover:border-primary"
+                >
+                  <span className="font-mono tracking-widest">{v.code}</span>
+                  <Badge variant="secondary">{pkgName(v.package_id)}</Badge>
+                  {v.used ? (
+                    <span className="text-xs text-muted-foreground line-through">used</span>
+                  ) : (
+                    <span className="text-xs font-semibold text-success">available</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         {pkgs.map((p) => (
           <button
