@@ -64,6 +64,8 @@ export function BroadcastDialog({
   }, [customers, subscriptions]);
 
   const recipients = selected.reduce((sum, s) => sum + counts[s], 0);
+  const allSelected = CATEGORIES.every((status) => selected.includes(status));
+  const totalSubscribers = CATEGORIES.reduce((sum, status) => sum + counts[status], 0);
 
   function toggle(status: SubscriptionStatus) {
     setSelected((prev) =>
@@ -114,6 +116,14 @@ export function BroadcastDialog({
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>Categories</Label>
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-border/60 bg-card p-3 text-sm">
+              <Checkbox
+                checked={allSelected ? true : selected.length > 0 ? "indeterminate" : false}
+                onCheckedChange={() => setSelected(allSelected ? [] : [...CATEGORIES])}
+                disabled={sending}
+              />
+              <span>All subscribers <span className="text-muted-foreground">({totalSubscribers})</span></span>
+            </label>
             <div className="grid grid-cols-2 gap-2">
               {CATEGORIES.map((status) => (
                 <label
@@ -123,6 +133,7 @@ export function BroadcastDialog({
                   <Checkbox
                     checked={selected.includes(status)}
                     onCheckedChange={() => toggle(status)}
+                    disabled={sending}
                   />
                   <span className="min-w-0 truncate">
                     {statusLabel(status)}{" "}
