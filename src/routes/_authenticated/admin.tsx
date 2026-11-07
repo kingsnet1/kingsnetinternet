@@ -159,7 +159,7 @@ function Dashboard() {
                 />
               </span>
               <div className="min-w-0">
-                <h1 className="truncate font-display text-lg font-bold tracking-tight sm:text-2xl">KobicityWiFi Manager</h1>
+                <h1 className="truncate font-display text-lg font-bold tracking-tight sm:text-2xl">KobicityWiFi</h1>
                 <p className="truncate text-xs opacity-70 sm:text-sm">
                   Manual vouchers · SMS delivery · expiry tracking
                 </p>
