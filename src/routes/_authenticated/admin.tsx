@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import logoAsset from "@/assets/kobicity-logo.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, LogOut, Megaphone, Plus, Settings } from "lucide-react";
+import { BellRing, LogOut, Megaphone, Plus, Settings, Store } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { runRemindersNow } from "@/lib/sms.functions";
@@ -18,12 +18,13 @@ import { SubscriberDialog } from "@/components/SubscriberDialog";
 import { BroadcastDialog } from "@/components/BroadcastDialog";
 import { SubscriberCard } from "@/components/SubscriberCard";
 import { VoucherStockPanel } from "@/components/VoucherStockPanel";
+import { SalesPanel } from "@/components/SalesPanel";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export const Route = createFileRoute("/_authenticated/")({
+export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
       { title: "Subscriber Dashboard — KobicityWiFi Manager" },
@@ -166,6 +167,11 @@ function Dashboard() {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              <Button variant="secondary" size="icon" asChild aria-label="Open shop">
+                <Link to="/">
+                  <Store className="size-4" />
+                </Link>
+              </Button>
               <Button variant="secondary" size="icon" asChild aria-label="Settings">
                 <Link to="/settings">
                   <Settings className="size-4" />
@@ -228,6 +234,7 @@ function Dashboard() {
           <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <TabsList className="w-max">
               <TabsTrigger value="subscribers">Subscribers</TabsTrigger>
+              <TabsTrigger value="sales">Sales</TabsTrigger>
               <TabsTrigger value="stock">Voucher stock</TabsTrigger>
               <TabsTrigger value="sms">SMS history</TabsTrigger>
             </TabsList>
@@ -265,6 +272,10 @@ function Dashboard() {
                 onDeleted={() => refetch()}
               />
             ))}
+          </TabsContent>
+
+          <TabsContent value="sales" className="pt-4">
+            <SalesPanel onChanged={() => refetch()} />
           </TabsContent>
 
           <TabsContent value="stock" className="pt-4">

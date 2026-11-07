@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { WifiNetworksPanel } from "@/components/WifiNetworksPanel";
 import { ChangePasswordPanel } from "@/components/ChangePasswordPanel";
+import { PackagesPanel } from "@/components/PackagesPanel";
+import { PaymentSettingsPanel } from "@/components/PaymentSettingsPanel";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -169,7 +171,7 @@ function SettingsPage() {
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
       <header className="bg-sidebar text-sidebar-foreground">
         <div className="mx-auto grid max-w-3xl grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 py-5 sm:px-6 sm:py-6">
-          <Link to="/" className="shrink-0 opacity-80 transition-opacity hover:opacity-100">
+          <Link to="/admin" className="shrink-0 opacity-80 transition-opacity hover:opacity-100">
             <ArrowLeft className="size-5" />
           </Link>
           <div className="min-w-0">
@@ -191,6 +193,10 @@ function SettingsPage() {
         {isLoading && <p className="text-sm text-muted-foreground">Loading settings…</p>}
 
         <ChangePasswordPanel />
+
+        <PackagesPanel />
+
+        <PaymentSettingsPanel />
 
         <WifiNetworksPanel />
 

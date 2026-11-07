@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { WifiNameSelect } from "@/components/WifiNameSelect";
+import { usePackages } from "@/components/PackagesPanel";
+import { packageDays } from "@/lib/packages";
 
 
 import {
@@ -30,7 +32,7 @@ type Props = {
     mac_address?: string | null;
   } | null;
   /** Unused voucher codes available for automatic assignment. */
-  stock?: { id: string; code: string }[];
+  stock?: { id: string; code: string; package_id?: string | null }[];
   onSaved: () => void;
 };
 
@@ -45,10 +47,20 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
   const [startDate, setStartDate] = useState(toISODate(new Date()));
   const [duration, setDuration] = useState(String(DEFAULT_DURATION_DAYS));
   const [saving, setSaving] = useState(false);
+  const { data: pkgs = [] } = usePackages();
+  const [pkgId, setPkgId] = useState<string>("");
+  const pkg = pkgs.find((p) => p.id === pkgId);
+  const pkgStock = pkgId ? stock.filter((v) => v.package_id === pkgId) : stock;
+
+  function pickPackage(id: string) {
+    setPkgId(id);
+    const p = pkgs.find((x) => x.id === id);
+    if (p) setDuration(String(Math.max(1, packageDays(p.duration_minutes))));
+  }
 
   const days = Number(duration) || DEFAULT_DURATION_DAYS;
   const expiry = addDays(startDate, days);
-  const nextInStock = stock[0];
+  const nextInStock = pkgStock[0];
   const autoAssign = useStock && !!nextInStock;
 
   function reset() {
@@ -59,6 +71,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
     setVoucher("");
     setWifiName("");
     setUseStock(true);
+    setPkgId("");
     setStartDate(toISODate(new Date()));
     setDuration(String(DEFAULT_DURATION_DAYS));
   }
@@ -111,7 +124,11 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
           voucher_code: code,
           wifi_name: wifiName.trim() || null,
           start_date: startDate,
-          duration_days: days,
+          duration_days: pkg && pkg.duration_minutes < 1440 ? 0 : days,
+          package_id: pkgId || null,
+          expires_at: pkg && pkg.duration_minutes < 1440
+            ? new Date(Date.now() + pkg.duration_minutes * 60_000).toISOString()
+            : null,
         })
         .select("id")
         .single();
@@ -210,6 +227,28 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
             </div>
           </div>
 
+          {pkgs.length > 0 && (
+            <div className="space-y-2">
+              <Label>Package</Label>
+              <div className="flex flex-wrap gap-1.5">
+                {pkgs.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => pickPackage(p.id)}
+                    className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                      pkgId === p.id
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-muted text-muted-foreground hover:bg-secondary"
+                    }`}
+                  >
+                    {p.name} · {stock.filter((v) => v.package_id === p.id).length}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="voucher">WiFi voucher / access code</Label>
 
@@ -224,7 +263,7 @@ export function SubscriberDialog({ open, onOpenChange, existing, stock = [], onS
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  From stock ({stock.length})
+                  From stock ({pkgStock.length})
                 </button>
                 <button
                   type="button"

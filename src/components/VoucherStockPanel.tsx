@@ -8,6 +8,8 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { usePackages } from "@/components/PackagesPanel";
+import { formatDuration } from "@/lib/packages";
 
 function parseCodes(text: string) {
   return Array.from(
@@ -30,9 +32,14 @@ export function VoucherStockPanel({
   const [bulk, setBulk] = useState("");
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const { data: pkgs = [] } = usePackages();
+  const [pkgId, setPkgId] = useState<string>("");
+  const currentPkg = pkgId || pkgs[0]?.id || "";
 
-  const available = stock.filter((v) => !v.used);
-  const used = stock.filter((v) => v.used);
+  const inPkg = stock.filter((v) => (v.package_id ?? "") === currentPkg);
+  const available = inPkg.filter((v) => !v.used);
+  const used = inPkg.filter((v) => v.used);
+  const countFor = (id: string) => stock.filter((v) => !v.used && v.package_id === id).length;
 
   async function saveCodes(codes: string[]) {
     if (codes.length === 0) {
@@ -42,7 +49,10 @@ export function VoucherStockPanel({
     setSaving(true);
     const { error } = await supabase
       .from("voucher_stock")
-      .upsert(codes.map((code) => ({ code })), { onConflict: "code", ignoreDuplicates: true });
+      .upsert(codes.map((code) => ({ code, package_id: currentPkg || null })), {
+        onConflict: "code",
+        ignoreDuplicates: true,
+      });
     setSaving(false);
     if (error) {
       toast.error(error.message);
@@ -72,7 +82,7 @@ export function VoucherStockPanel({
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `available-vouchers-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `available-${pkgs.find((p) => p.id === currentPkg)?.name.replace(/\s+/g, "-") ?? "vouchers"}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -86,9 +96,30 @@ export function VoucherStockPanel({
 
   return (
     <div className="space-y-4">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        {pkgs.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setPkgId(p.id)}
+            className={`shrink-0 rounded-2xl border px-4 py-2 text-left transition-all ${
+              p.id === currentPkg
+                ? "border-primary bg-primary text-primary-foreground shadow-md"
+                : "border-border bg-card hover:shadow-sm"
+            }`}
+          >
+            <span className="block text-sm font-medium">{p.name}</span>
+            <span className="block text-xs opacity-75">
+              {countFor(p.id)} left · {formatDuration(p.duration_minutes)}
+            </span>
+          </button>
+        ))}
+      </div>
       <Card className="space-y-3 p-5">
         <div className="space-y-2">
-          <Label htmlFor="bulk">Add vouchers to stock</Label>
+          <Label htmlFor="bulk">
+            Add vouchers to {pkgs.find((p) => p.id === currentPkg)?.name ?? "stock"}
+          </Label>
           <Textarea
             id="bulk"
             value={bulk}

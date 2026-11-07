@@ -1,6 +1,7 @@
 import { sendSms } from "./sms.server";
 import { daysRemaining, formatDate, normalisePhone } from "./subscriptions";
 import { renderTemplate } from "./templates";
+import { shouldRemind } from "./packages";
 import { readReminderSettings } from "./settings.server";
 
 type Outcome = { ok: boolean; provider: string; response: string };
@@ -106,7 +107,7 @@ export async function runExpiryReminders(
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const { data: subs } = await db
     .from("subscriptions")
-    .select("id, customer_id, expiry_date, cancelled, voucher_code, wifi_name, customers(name, phone)")
+    .select("id, customer_id, expiry_date, duration_days, cancelled, voucher_code, wifi_name, customers(name, phone)")
     .eq("cancelled", false);
 
   let sent = 0;
@@ -117,6 +118,8 @@ export async function runExpiryReminders(
     const expiry = sub.expiry_date as string;
     const remaining = daysRemaining(expiry);
     if (!settings.reminder_days.includes(remaining)) continue;
+    // Short packages (hours, 1 day) are not worth a "N days left" reminder.
+    if (!shouldRemind(sub.duration_days as number, remaining)) continue;
 
     const kind = `reminder_${remaining}d`;
     const { count } = await db

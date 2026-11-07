@@ -53,7 +53,7 @@ function AuthPage() {
         throw new Error("This account does not have administrator access.");
       }
       toast.success("Welcome back.");
-      navigate({ to: "/", replace: true });
+      navigate({ to: "/admin", replace: true });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not sign in.");
     } finally {

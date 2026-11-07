@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- Public shop (`/`, `/order/$reference`) never reads tables from the browser; it only calls server functions in `src/lib/shop.functions.ts` that return safe fields — tables stay admin-only under RLS.
+- Order fulfilment goes through the `public.fulfil_order` SQL function (service role only) so voucher claiming and subscription creation happen atomically and only once per order.
+- Payment webhooks never trust their payload: they extract our reference and `settleOrder` re-verifies with the gateway before fulfilling.

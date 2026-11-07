@@ -47,6 +47,150 @@ export type Database = {
         }
         Relationships: []
       }
+      orders: {
+        Row: {
+          amount_pesewas: number
+          created_at: string
+          duration_minutes: number
+          gateway: string
+          gateway_response: string | null
+          id: string
+          name: string
+          network: string | null
+          package_id: string | null
+          package_name: string
+          paid_at: string | null
+          phone: string
+          reference: string
+          status: string
+          subscription_id: string | null
+          updated_at: string
+          voucher_code: string | null
+        }
+        Insert: {
+          amount_pesewas: number
+          created_at?: string
+          duration_minutes: number
+          gateway: string
+          gateway_response?: string | null
+          id?: string
+          name: string
+          network?: string | null
+          package_id?: string | null
+          package_name: string
+          paid_at?: string | null
+          phone: string
+          reference: string
+          status?: string
+          subscription_id?: string | null
+          updated_at?: string
+          voucher_code?: string | null
+        }
+        Update: {
+          amount_pesewas?: number
+          created_at?: string
+          duration_minutes?: number
+          gateway?: string
+          gateway_response?: string | null
+          id?: string
+          name?: string
+          network?: string | null
+          package_id?: string | null
+          package_name?: string
+          paid_at?: string | null
+          phone?: string
+          reference?: string
+          status?: string
+          subscription_id?: string | null
+          updated_at?: string
+          voucher_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packages: {
+        Row: {
+          active: boolean
+          created_at: string
+          duration_minutes: number
+          id: string
+          name: string
+          price_pesewas: number
+          sort: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          duration_minutes: number
+          id?: string
+          name: string
+          price_pesewas: number
+          sort?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          name?: string
+          price_pesewas?: number
+          sort?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payment_settings: {
+        Row: {
+          id: number
+          junipay_client_id: string | null
+          junipay_enabled: boolean
+          junipay_private_key: string | null
+          junipay_token: string | null
+          paystack_enabled: boolean
+          paystack_secret_key: string | null
+          updated_at: string
+          wifi_name: string | null
+        }
+        Insert: {
+          id?: number
+          junipay_client_id?: string | null
+          junipay_enabled?: boolean
+          junipay_private_key?: string | null
+          junipay_token?: string | null
+          paystack_enabled?: boolean
+          paystack_secret_key?: string | null
+          updated_at?: string
+          wifi_name?: string | null
+        }
+        Update: {
+          id?: number
+          junipay_client_id?: string | null
+          junipay_enabled?: boolean
+          junipay_private_key?: string | null
+          junipay_token?: string | null
+          paystack_enabled?: boolean
+          paystack_secret_key?: string | null
+          updated_at?: string
+          wifi_name?: string | null
+        }
+        Relationships: []
+      }
       sms_logs: {
         Row: {
           created_at: string
@@ -167,8 +311,10 @@ export type Database = {
           created_at: string
           customer_id: string
           duration_days: number
+          expires_at: string | null
           expiry_date: string | null
           id: string
+          package_id: string | null
           start_date: string
           updated_at: string
           voucher_code: string
@@ -179,8 +325,10 @@ export type Database = {
           created_at?: string
           customer_id: string
           duration_days?: number
+          expires_at?: string | null
           expiry_date?: string | null
           id?: string
+          package_id?: string | null
           start_date: string
           updated_at?: string
           voucher_code: string
@@ -191,8 +339,10 @@ export type Database = {
           created_at?: string
           customer_id?: string
           duration_days?: number
+          expires_at?: string | null
           expiry_date?: string | null
           id?: string
+          package_id?: string | null
           start_date?: string
           updated_at?: string
           voucher_code?: string
@@ -204,6 +354,13 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriptions_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
             referencedColumns: ["id"]
           },
         ]
@@ -235,6 +392,7 @@ export type Database = {
           code: string
           created_at: string
           id: string
+          package_id: string | null
           subscription_id: string | null
           updated_at: string
           used: boolean
@@ -244,6 +402,7 @@ export type Database = {
           code: string
           created_at?: string
           id?: string
+          package_id?: string | null
           subscription_id?: string | null
           updated_at?: string
           used?: boolean
@@ -253,11 +412,19 @@ export type Database = {
           code?: string
           created_at?: string
           id?: string
+          package_id?: string | null
           subscription_id?: string | null
           updated_at?: string
           used?: boolean
         }
         Relationships: [
+          {
+            foreignKeyName: "voucher_stock_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "voucher_stock_subscription_id_fkey"
             columns: ["subscription_id"]
@@ -296,7 +463,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      fulfil_order: { Args: { _order_id: string }; Returns: string }
     }
     Enums: {
       app_role: "admin"

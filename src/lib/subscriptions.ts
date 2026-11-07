@@ -18,6 +18,8 @@ export type Subscription = {
   start_date: string;
   duration_days: number;
   expiry_date: string;
+  package_id?: string | null;
+  expires_at?: string | null;
   cancelled: boolean;
   created_at: string;
 };
@@ -39,6 +41,7 @@ export type VoucherStock = {
   id: string;
   code: string;
   used: boolean;
+  package_id: string | null;
   subscription_id: string | null;
   assigned_at: string | null;
   created_at: string;
