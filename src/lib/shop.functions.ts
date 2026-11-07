@@ -3,7 +3,6 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { newReference, formatDuration } from "./packages";
-import { PRIVATE_KEY_ERROR } from "./payment-key";
 
 /** Public: active packages with stock availability (no codes exposed). */
 export const listPublicPackages = createServerFn({ method: "GET" }).handler(async () => {
@@ -149,7 +148,7 @@ export const getPaymentSettings = createServerFn({ method: "GET" })
       junipay_enabled: s.junipay_enabled,
       junipay_client_id: s.junipay_client_id,
       junipay_token: mask(s.junipay_token),
-      junipay_private_key: s.junipay_private_key ? "Configured" : null,
+      junipay_private_key: mask(s.junipay_private_key),
       wifi_name: s.wifi_name,
       active: activeGateway(s),
     };
@@ -161,12 +160,6 @@ export const savePaymentSettings = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { assertAdmin } = await import("./admin.server");
     await assertAdmin(context.supabase, context.userId);
-    if (data.junipay_private_key !== undefined) {
-      const { validatePrivateKey } = await import("./payment-key.server");
-      const normalized = validatePrivateKey(data.junipay_private_key);
-      if (normalized === null) return { ok: false as const, field: "junipay_private_key" as const, error: PRIVATE_KEY_ERROR };
-      data.junipay_private_key = normalized;
-    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const patch: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(data)) {
@@ -178,7 +171,7 @@ export const savePaymentSettings = createServerFn({ method: "POST" })
       .update({ ...patch, updated_at: new Date().toISOString() })
       .eq("id", 1);
     if (error) throw new Error(error.message);
-    return { ok: true as const };
+    return { ok: true };
   });
 
 /** Admin: re-check a pending order or retry fulfilment after restocking. */
