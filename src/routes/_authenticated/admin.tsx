@@ -2,7 +2,25 @@ import { useMemo, useState } from "react";
 import logoAsset from "@/assets/kobicity-logo.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, LogOut, Megaphone, Plus, Settings, Store, Users, Wifi, WifiOff, Clock, Ticket } from "lucide-react";
+import {
+  ArrowUpRight,
+  BellRing,
+  ChevronRight,
+  LayoutDashboard,
+  LogOut,
+  Megaphone,
+  MessageSquare,
+  Plus,
+  Search,
+  Settings,
+  ShoppingBag,
+  Store,
+  Users,
+  Wifi,
+  WifiOff,
+  Clock,
+  Ticket,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { runRemindersNow } from "@/lib/sms.functions";
@@ -69,6 +87,7 @@ function Dashboard() {
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [renewing, setRenewing] = useState<Customer | null>(null);
   const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("subscribers");
 
   const { data, refetch, isLoading } = useQuery({ queryKey: ["dashboard"], queryFn: fetchData });
 
@@ -99,7 +118,9 @@ function Dashboard() {
       if (!q) return true;
       const vouchers = (byCustomer.get(c.id) ?? []).map((s) => s.voucher_code.toLowerCase());
       return (
-        c.name.toLowerCase().includes(q) || c.phone.includes(q) || vouchers.some((v) => v.includes(q))
+        c.name.toLowerCase().includes(q) ||
+        c.phone.includes(q) ||
+        vouchers.some((v) => v.includes(q))
       );
     })
     .sort((a, b) => {
@@ -146,193 +167,320 @@ function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-background">
-      <header className="bg-hero overflow-hidden text-sidebar-foreground">
-                <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-5 sm:px-6 sm:pt-6">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card p-1">
-                <img
-                  src={logoAsset.url}
-                  alt="KobicityWiFi Manager logo"
-                  className="size-full object-contain"
-                />
-              </span>
-              <div className="min-w-0">
-                <h1 className="truncate font-display text-lg font-bold tracking-tight sm:text-2xl">KobicityWiFi</h1>
-                <p className="truncate text-xs opacity-70 sm:text-sm">
-                  Manual vouchers · SMS delivery · expiry tracking
-                </p>
-              </div>
+    <div className="admin-dashboard min-h-screen w-full bg-background">
+      <Tabs value={tab} onValueChange={setTab} className="admin-layout">
+        <aside className="admin-sidebar">
+          <div className="flex items-center gap-3 px-5 py-6">
+            <img
+              src={logoAsset.url}
+              alt="KobicityWiFi logo"
+              className="size-10 shrink-0 rounded-lg bg-card object-contain p-1"
+            />
+            <div className="min-w-0">
+              <h1 className="font-display text-base font-bold">KobicityWiFi</h1>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                Business manager
+              </p>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Button variant="ghost"
-                className="glass rounded-xl text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" size="icon" asChild aria-label="Open shop">
+          </div>
+          <div className="hidden items-center gap-2 border-y border-border px-5 py-4 lg:flex">
+            <LayoutDashboard className="size-4 text-primary" />
+            <span className="text-xs font-semibold">Your workspace</span>
+          </div>
+          <TabsList className="admin-nav">
+            <TabsTrigger value="subscribers" className="admin-nav-item">
+              <Users className="size-4" />
+              <span>Subscribers</span>
+              <span className="admin-nav-count">{stats.total}</span>
+            </TabsTrigger>
+            <TabsTrigger value="sales" className="admin-nav-item">
+              <ShoppingBag className="size-4" />
+              <span>Sales</span>
+            </TabsTrigger>
+            <TabsTrigger value="stock" className="admin-nav-item">
+              <Ticket className="size-4" />
+              <span>Vouchers</span>
+              <span className="admin-nav-count">{availableStock.length}</span>
+            </TabsTrigger>
+            <TabsTrigger value="sms" className="admin-nav-item">
+              <MessageSquare className="size-4" />
+              <span>SMS history</span>
+            </TabsTrigger>
+          </TabsList>
+          <div className="mt-auto hidden space-y-1 border-t border-border p-4 lg:block">
+            <Button variant="ghost" asChild className="w-full justify-start">
+              <Link to="/">
+                <Store /> Open storefront <ArrowUpRight className="ml-auto" />
+              </Link>
+            </Button>
+            <Button variant="ghost" asChild className="w-full justify-start">
+              <Link to="/settings">
+                <Settings /> Settings
+              </Link>
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={signOut}
+              className="w-full justify-start text-muted-foreground"
+            >
+              <LogOut /> Sign out
+            </Button>
+          </div>
+        </aside>
+
+        <div className="min-w-0">
+          <header className="flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-4 sm:px-8">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <LayoutDashboard className="size-4" />
+              <span>Workspace</span>
+              <ChevronRight className="size-3" />
+              <span className="font-semibold text-foreground">Overview</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="hidden text-xs text-muted-foreground sm:block">Admin account</span>
+              <span className="hidden size-8 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground sm:flex">
+                K
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                asChild
+                aria-label="Open shop"
+                title="Open shop"
+                className="lg:hidden"
+              >
                 <Link to="/">
-                  <Store className="size-4" />
-                </Link>
-              </Button>
-              <Button variant="ghost"
-                className="glass rounded-xl text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" size="icon" asChild aria-label="Settings">
-                <Link to="/settings">
-                  <Settings className="size-4" />
+                  <Store />
                 </Link>
               </Button>
               <Button
                 variant="ghost"
-                className="glass rounded-xl text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                size="icon"
+                asChild
+                aria-label="Settings"
+                title="Settings"
+                className="lg:hidden"
+              >
+                <Link to="/settings">
+                  <Settings />
+                </Link>
+              </Button>
+              <Button
+                variant="ghost"
                 size="icon"
                 onClick={signOut}
                 aria-label="Sign out"
                 title="Sign out"
+                className="lg:hidden"
               >
-                <LogOut className="size-4" />
+                <LogOut />
               </Button>
             </div>
-          </div>
+          </header>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              onClick={() => {
-                setRenewing(null);
-                setDialogOpen(true);
-              }}
-            >
-              <Plus className="size-4" /> Add subscriber
-            </Button>
-            <Button variant="ghost"
-                className="glass rounded-xl text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" size="sm" onClick={sendReminders}>
-              <BellRing className="size-4" /> Send due reminders
-            </Button>
-            <Button variant="ghost"
-                className="glass rounded-xl text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" size="sm" onClick={() => setBroadcastOpen(true)}>
-              <Megaphone className="size-4" /> Broadcast SMS
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-        <section className="-mt-14 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-          {[
-            { label: "Subscribers", value: stats.total, icon: Users, tone: "text-primary" },
-            { label: "Active", value: stats.active, icon: Wifi, tone: "text-success" },
-            { label: "Expiring soon", value: stats.expiring, icon: Clock, tone: "text-warning" },
-            { label: "Expired", value: stats.expired, icon: WifiOff, tone: "text-destructive" },
-            { label: "Vouchers in stock", value: availableStock.length, icon: Ticket, tone: "text-accent" },
-          ].map((s, i) => (
-            <Card
-              key={s.label}
-              style={{ animationDelay: `${i * 50}ms` }}
-              className={`group relative animate-in fade-in slide-in-from-bottom-3 overflow-hidden p-4 transition-all hover:-translate-y-0.5 hover:shadow-glow sm:p-5 ${i === 4 ? "col-span-2 lg:col-span-1" : ""}`}
-            >
-              <s.icon className={`absolute -right-3 -top-3 size-16 opacity-10 transition-transform group-hover:scale-110 ${s.tone}`} />
-              <span className={`flex size-8 items-center justify-center rounded-xl bg-muted ${s.tone}`}>
-                <s.icon className="size-4" />
-              </span>
-              <p className="mt-3 truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {s.label}
-              </p>
-              <p className="font-display text-3xl font-bold tracking-tight">{s.value}</p>
-            </Card>
-          ))}
-        </section>
-
-        <Tabs defaultValue="subscribers">
-          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <TabsList className="w-max">
-              <TabsTrigger value="subscribers">Subscribers</TabsTrigger>
-              <TabsTrigger value="sales">Sales</TabsTrigger>
-              <TabsTrigger value="stock">Voucher stock</TabsTrigger>
-              <TabsTrigger value="sms">SMS history</TabsTrigger>
-            </TabsList>
-          </div>
-
-          <TabsContent value="subscribers" className="space-y-4 pt-4">
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name, phone or voucher…"
-              className="w-full max-w-sm bg-card"
-            />
-
-            {isLoading && <p className="text-sm text-muted-foreground">Loading subscribers…</p>}
-
-            {!isLoading && visible.length === 0 && (
-              <Card className="rounded-2xl p-8 text-center sm:p-10">
-                <p className="font-medium">No subscribers yet</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Add a subscriber and issue a voucher from stock — or type one in manually.
+          <main className="mx-auto max-w-[1440px] space-y-7 px-4 py-6 sm:px-8 sm:py-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-primary">
+                  <span className="size-1.5 rounded-full bg-primary" /> KOBICITY CONTROL CENTRE
                 </p>
-              </Card>
-            )}
-
-            {visible.map((customer) => (
-              <SubscriberCard
-                key={customer.id}
-                customer={customer}
-                subscriptions={byCustomer.get(customer.id) ?? []}
-                onRenew={() => {
-                  setRenewing(customer);
+                <h2 className="font-display text-3xl font-bold sm:text-4xl">
+                  Business overview<span className="text-primary">.</span>
+                </h2>
+              </div>
+              <Button
+                onClick={() => {
+                  setRenewing(null);
                   setDialogOpen(true);
                 }}
-                onChanged={() => refetch()}
-                onDeleted={() => refetch()}
-              />
-            ))}
-          </TabsContent>
+                className="rounded-lg"
+              >
+                <Plus /> Add subscriber
+              </Button>
+            </div>
 
-          <TabsContent value="sales" className="pt-4">
-            <SalesPanel onChanged={() => refetch()} />
-          </TabsContent>
-
-          <TabsContent value="stock" className="pt-4">
-            <VoucherStockPanel stock={stock} onChanged={() => refetch()} />
-          </TabsContent>
-
-          <TabsContent value="sms" className="pt-4">
-            <Card className="divide-y divide-border overflow-hidden rounded-2xl">
-              {logs.length === 0 && (
-                <p className="p-6 text-sm text-muted-foreground">No messages sent yet.</p>
-              )}
-              {logs.map((log) => (
-                <div
-                  key={log.id}
-                  className="grid gap-2 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium">{log.phone}</p>
-                    <p className="break-words text-sm text-muted-foreground">{log.message}</p>
+            <section aria-label="Subscription overview" className="admin-stats">
+              {[
+                {
+                  label: "Subscribers",
+                  value: stats.total,
+                  icon: Users,
+                  tone: "admin-stat-total",
+                  detail: "Total customers",
+                },
+                {
+                  label: "Active",
+                  value: stats.active,
+                  icon: Wifi,
+                  tone: "admin-stat-active",
+                  detail: "Access in progress",
+                },
+                {
+                  label: "Expiring soon",
+                  value: stats.expiring,
+                  icon: Clock,
+                  tone: "admin-stat-expiring",
+                  detail: "Within 3 days",
+                },
+                {
+                  label: "Expired",
+                  value: stats.expired,
+                  icon: WifiOff,
+                  tone: "admin-stat-expired",
+                  detail: "Ready for renewal",
+                },
+                {
+                  label: "Available vouchers",
+                  value: availableStock.length,
+                  icon: Ticket,
+                  tone: "admin-stat-stock",
+                  detail: "Ready to issue",
+                },
+              ].map((s) => (
+                <Card key={s.label} className={`admin-stat ${s.tone}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold">{s.label}</p>
+                    <s.icon className="size-4 opacity-70" />
                   </div>
-                  <div className="text-xs text-muted-foreground sm:text-right">
-                    <p
-                      className={
-                        log.status === "sent"
-                          ? "font-semibold text-foreground"
-                          : "font-semibold text-destructive"
-                      }
-                    >
-                      {log.status} · {log.kind}
-                    </p>
-                    <p>{new Date(log.created_at).toLocaleString()}</p>
-                  </div>
-                </div>
+                  <p className="my-3 font-display text-4xl font-bold">
+                    {isLoading ? "—" : s.value}
+                  </p>
+                  <p className="text-[11px] opacity-70">{s.detail}</p>
+                </Card>
               ))}
-            </Card>
-          </TabsContent>
-        </Tabs>
+            </section>
 
-        {stats.expiring > 0 && (
-          <p className="text-sm text-muted-foreground">
-            {stats.expiring} subscription(s) expire within 3 days
-            {subscriptions.some((s) => daysRemaining(s.expiry_date) === 1)
-              ? ", including tomorrow"
-              : ""}
-            .
-          </p>
-        )}
-      </main>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-lg border border-border bg-card text-primary">
+                  {tab === "subscribers" ? (
+                    <Users className="size-5" />
+                  ) : tab === "sales" ? (
+                    <ShoppingBag className="size-5" />
+                  ) : tab === "stock" ? (
+                    <Ticket className="size-5" />
+                  ) : (
+                    <MessageSquare className="size-5" />
+                  )}
+                </span>
+                <div>
+                  <h2 className="text-lg font-bold">
+                    {tab === "subscribers"
+                      ? "Subscribers"
+                      : tab === "sales"
+                        ? "Online sales"
+                        : tab === "stock"
+                          ? "Voucher stock"
+                          : "SMS history"}
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    {tab === "subscribers"
+                      ? `${stats.total} customers · ${stats.active} active subscriptions`
+                      : tab === "stock"
+                        ? `${availableStock.length} available codes`
+                        : tab === "sms"
+                          ? `${logs.length} recent messages`
+                          : "Payments & issued vouchers"}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={sendReminders} className="h-9 bg-card">
+                  <BellRing className="size-4" /> Send due reminders
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setBroadcastOpen(true)}
+                  className="h-9"
+                >
+                  <Megaphone className="size-4" /> Broadcast SMS
+                </Button>
+              </div>
+            </div>
+
+            <TabsContent value="subscribers" className="space-y-5">
+              <div className="relative w-full max-w-md">
+                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search name, phone or voucher…"
+                  aria-label="Search subscribers"
+                  className="h-11 rounded-lg bg-card pl-10"
+                />
+              </div>
+              {isLoading && <p className="text-sm text-muted-foreground">Loading subscribers…</p>}
+              {!isLoading && visible.length === 0 && (
+                <div className="py-12 text-center">
+                  <Users className="mx-auto mb-4 size-8 text-muted-foreground" />
+                  <p className="font-semibold">
+                    {search ? "No matching subscribers" : "No subscribers yet"}
+                  </p>
+                </div>
+              )}
+              <div className="grid items-start gap-4 xl:grid-cols-2">
+                {visible.map((customer) => (
+                  <SubscriberCard
+                    key={customer.id}
+                    customer={customer}
+                    subscriptions={byCustomer.get(customer.id) ?? []}
+                    onRenew={() => {
+                      setRenewing(customer);
+                      setDialogOpen(true);
+                    }}
+                    onChanged={() => refetch()}
+                    onDeleted={() => refetch()}
+                  />
+                ))}
+              </div>
+            </TabsContent>
+            <TabsContent value="sales">
+              <SalesPanel onChanged={() => refetch()} />
+            </TabsContent>
+            <TabsContent value="stock">
+              <VoucherStockPanel stock={stock} onChanged={() => refetch()} />
+            </TabsContent>
+            <TabsContent value="sms">
+              <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+                {logs.length === 0 && (
+                  <p className="p-6 text-sm text-muted-foreground">No messages sent yet.</p>
+                )}
+                {logs.map((log) => (
+                  <div key={log.id} className="grid gap-3 p-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+                    <div className="min-w-0">
+                      <p className="mb-1 text-sm font-semibold">{log.phone}</p>
+                      <p className="break-words text-sm text-muted-foreground">{log.message}</p>
+                    </div>
+                    <div className="text-xs text-muted-foreground sm:text-right">
+                      <p
+                        className={
+                          log.status === "sent"
+                            ? "mb-1 font-semibold text-success"
+                            : "mb-1 font-semibold text-destructive"
+                        }
+                      >
+                        {log.status} · {log.kind}
+                      </p>
+                      <p>{new Date(log.created_at).toLocaleString()}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </TabsContent>
+            {stats.expiring > 0 && (
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Clock className="size-3.5 text-warning" />
+                {stats.expiring} subscription(s) expire within 3 days
+                {subscriptions.some((s) => daysRemaining(s.expiry_date) === 1)
+                  ? ", including tomorrow"
+                  : ""}
+                .
+              </p>
+            )}
+          </main>
+        </div>
+      </Tabs>
 
       <SubscriberDialog
         key={renewing?.id ?? "new"}
@@ -350,7 +498,6 @@ function Dashboard() {
         subscriptions={subscriptions}
         onSent={() => refetch()}
       />
-
     </div>
   );
 }

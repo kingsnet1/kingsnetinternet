@@ -37,7 +37,8 @@ const statusStyles: Record<string, string> = {
 function CopyVoucher({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <button
+    <Button
+      variant="secondary"
       type="button"
       onClick={async () => {
         await navigator.clipboard.writeText(code);
@@ -45,12 +46,12 @@ function CopyVoucher({ code }: { code: string }) {
         toast.success("Voucher copied");
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="inline-flex items-center gap-2 rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-sm font-semibold tracking-widest transition-colors hover:bg-secondary"
+      className="h-auto max-w-full justify-start whitespace-normal break-all rounded-md border border-border bg-muted px-2.5 py-1.5 text-left font-mono text-sm font-semibold shadow-none"
       aria-label={`Copy voucher ${code}`}
     >
       {code}
       {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-    </button>
+    </Button>
   );
 }
 
@@ -104,10 +105,23 @@ export function SubscriberCard({
   }
 
   return (
-    <Card className="overflow-hidden rounded-2xl p-0 shadow-sm transition-shadow hover:shadow-md">
+    <Card
+      className={`admin-subscriber admin-subscriber-${status} min-w-0 overflow-hidden rounded-lg p-0 shadow-none transition-shadow hover:shadow-soft`}
+    >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border-b border-border p-4 sm:p-5">
         <div className="min-w-0 space-y-1.5">
-          <h3 className="truncate text-base font-semibold sm:text-lg">{customer.name}</h3>
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">
+              {customer.name
+                .trim()
+                .split(/\s+/)
+                .map((part) => part[0])
+                .slice(0, 2)
+                .join("")
+                .toUpperCase()}
+            </span>
+            <h3 className="truncate text-base font-semibold">{customer.name}</h3>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <a
               href={`tel:${customer.phone.replace(/\s/g, "")}`}
@@ -131,7 +145,7 @@ export function SubscriberCard({
         <Badge className={`${statusStyles[status]} shrink-0`}>{statusLabel(status)}</Badge>
       </div>
 
-      <dl className="grid grid-cols-2 gap-4 p-4 sm:p-5 lg:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-4 p-4 sm:p-5">
         <div className="min-w-0">
           <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Voucher</dt>
           <dd className="mt-1">
@@ -140,7 +154,9 @@ export function SubscriberCard({
         </div>
         <div className="min-w-0">
           <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">WiFi</dt>
-          <dd className="mt-1.5 truncate text-sm font-medium">{current.wifi_name || <span className="text-muted-foreground">—</span>}</dd>
+          <dd className="mt-1.5 truncate text-sm font-medium">
+            {current.wifi_name || <span className="text-muted-foreground">—</span>}
+          </dd>
         </div>
         <div className="min-w-0">
           <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Phone model</dt>
@@ -171,7 +187,6 @@ export function SubscriberCard({
           </dd>
         </div>
       </dl>
-
 
       {history.length > 0 && (
         <div className="border-t border-border px-5 py-4">
@@ -231,8 +246,9 @@ export function SubscriberCard({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete subscriber?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently remove <strong>{customer.name}</strong>, all of their subscriptions,
-              SMS logs and any assigned stock vouchers will be returned to available stock.
+              This will permanently remove <strong>{customer.name}</strong>, all of their
+              subscriptions, SMS logs and any assigned stock vouchers will be returned to available
+              stock.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
