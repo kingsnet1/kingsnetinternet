@@ -76,7 +76,7 @@ function AuthPage() {
               className="size-full object-contain"
             />
           </span>
-          <h1 className="text-2xl font-semibold">{brand.site_name}</h1>
+          <h1 className="text-2xl font-semibold">{brand.site_name} administrator sign-in</h1>
           <p className="text-sm opacity-70">Administrator access only</p>
         </div>
 

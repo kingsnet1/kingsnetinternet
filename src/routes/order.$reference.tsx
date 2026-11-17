@@ -92,7 +92,7 @@ function OrderPage() {
                 <Check className="size-7" />
               </span>
               <div>
-                <p className="font-display text-xl font-semibold">You're all set!</p>
+                <h1 className="font-display text-xl font-semibold">You're all set!</h1>
                 <p className="text-sm text-muted-foreground">
                   {order.packageName} · {formatDuration(order.durationMinutes)} · also sent by SMS to •••{order.phoneTail}
                 </p>
@@ -133,7 +133,7 @@ function Status({ icon, title, text }: { icon: React.ReactNode; title: string; t
       <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
         {icon}
       </span>
-      <p className="font-display text-xl font-semibold">{title}</p>
+      <h1 className="font-display text-xl font-semibold">{title}</h1>
       {text && <p className="text-sm text-muted-foreground">{text}</p>}
     </div>
   );
