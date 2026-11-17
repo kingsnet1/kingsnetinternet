@@ -18,6 +18,7 @@ import { Route as OrderReferenceRouteImport } from './routes/order.$reference'
 import { Route as ApiPublicHooksSendRemindersRouteImport } from './routes/api/public/hooks/send-reminders'
 import { Route as ApiPublicPaymentsJunipayRouteImport } from './routes/api/public/payments/junipay'
 import { Route as ApiPublicPaymentsPaystackRouteImport } from './routes/api/public/payments/paystack'
+import { Route as ApiPublicSplashSizeRouteImport } from './routes/api/public/splash/$size'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -66,6 +67,11 @@ const ApiPublicPaymentsPaystackRoute =
     path: '/api/public/payments/paystack',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicSplashSizeRoute = ApiPublicSplashSizeRouteImport.update({
+  id: '/api/public/splash/$size',
+  path: '/api/public/splash/$size',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/send-reminders': typeof ApiPublicHooksSendRemindersRoute
   '/api/public/payments/junipay': typeof ApiPublicPaymentsJunipayRoute
   '/api/public/payments/paystack': typeof ApiPublicPaymentsPaystackRoute
+  '/api/public/splash/$size': typeof ApiPublicSplashSizeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/send-reminders': typeof ApiPublicHooksSendRemindersRoute
   '/api/public/payments/junipay': typeof ApiPublicPaymentsJunipayRoute
   '/api/public/payments/paystack': typeof ApiPublicPaymentsPaystackRoute
+  '/api/public/splash/$size': typeof ApiPublicSplashSizeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -98,6 +106,7 @@ export interface FileRoutesById {
   '/api/public/hooks/send-reminders': typeof ApiPublicHooksSendRemindersRoute
   '/api/public/payments/junipay': typeof ApiPublicPaymentsJunipayRoute
   '/api/public/payments/paystack': typeof ApiPublicPaymentsPaystackRoute
+  '/api/public/splash/$size': typeof ApiPublicSplashSizeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-reminders'
     | '/api/public/payments/junipay'
     | '/api/public/payments/paystack'
+    | '/api/public/splash/$size'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-reminders'
     | '/api/public/payments/junipay'
     | '/api/public/payments/paystack'
+    | '/api/public/splash/$size'
   id:
     | '__root__'
     | '/'
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-reminders'
     | '/api/public/payments/junipay'
     | '/api/public/payments/paystack'
+    | '/api/public/splash/$size'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   ApiPublicHooksSendRemindersRoute: typeof ApiPublicHooksSendRemindersRoute
   ApiPublicPaymentsJunipayRoute: typeof ApiPublicPaymentsJunipayRoute
   ApiPublicPaymentsPaystackRoute: typeof ApiPublicPaymentsPaystackRoute
+  ApiPublicSplashSizeRoute: typeof ApiPublicSplashSizeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsPaystackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/splash/$size': {
+      id: '/api/public/splash/$size'
+      path: '/api/public/splash/$size'
+      fullPath: '/api/public/splash/$size'
+      preLoaderRoute: typeof ApiPublicSplashSizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -232,6 +252,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksSendRemindersRoute: ApiPublicHooksSendRemindersRoute,
   ApiPublicPaymentsJunipayRoute: ApiPublicPaymentsJunipayRoute,
   ApiPublicPaymentsPaystackRoute: ApiPublicPaymentsPaystackRoute,
+  ApiPublicSplashSizeRoute: ApiPublicSplashSizeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

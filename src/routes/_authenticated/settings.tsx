@@ -15,6 +15,7 @@ import { ChangePasswordPanel } from "@/components/ChangePasswordPanel";
 import { PackagesPanel } from "@/components/PackagesPanel";
 import { PaymentSettingsPanel } from "@/components/PaymentSettingsPanel";
 import { BrandingPanel } from "@/components/BrandingPanel";
+import { SplashPanel } from "@/components/SplashPanel";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -194,6 +195,7 @@ function SettingsPage() {
         {isLoading && <p className="text-sm text-muted-foreground">Loading settings…</p>}
 
         <BrandingPanel />
+        <SplashPanel />
         <PaymentSettingsPanel />
 
         <ChangePasswordPanel />

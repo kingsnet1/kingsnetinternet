@@ -335,6 +335,24 @@ export type Database = {
         }
         Relationships: []
       }
+      splash_screens: {
+        Row: {
+          image: string
+          size: string
+          updated_at: string
+        }
+        Insert: {
+          image: string
+          size: string
+          updated_at?: string
+        }
+        Update: {
+          image?: string
+          size?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           cancelled: boolean
