@@ -45,13 +45,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Subscriber Dashboard — KobicityWiFi Manager" },
+      { title: "Subscriber Dashboard — KingsNetWifi Manager" },
       {
         name: "description",
         content:
           "Record WiFi vouchers, assign them to customers, send access codes by SMS and track 28-day subscription periods.",
       },
-      { property: "og:title", content: "Subscriber Dashboard — KobicityWiFi Manager" },
+      { property: "og:title", content: "Subscriber Dashboard — KingsNetWifi Manager" },
       {
         property: "og:description",
         content:
@@ -283,7 +283,7 @@ function Dashboard() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-primary">
-                  <span className="size-1.5 rounded-full bg-primary" /> KOBICITY CONTROL CENTRE
+                  <span className="size-1.5 rounded-full bg-primary" /> KINGSNETWIFI CONTROL CENTRE
                 </p>
                 <h2 className="font-display text-3xl font-bold sm:text-4xl">
                   Business overview<span className="text-primary">.</span>

@@ -94,7 +94,7 @@ export async function startCheckout(args: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        email: `buyer${args.phone.replace(/\D/g, "")}@kobicitywifi.com`,
+        email: `buyer${args.phone.replace(/\D/g, "")}@kingsnetwifi.com`,
         amount: args.amountPesewas,
         currency: "GHS",
         reference: args.reference,

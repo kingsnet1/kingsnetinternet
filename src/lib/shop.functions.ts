@@ -84,7 +84,7 @@ export const createOrder = createServerFn({ method: "POST" })
         amountPesewas: pkg.price_pesewas,
         phone: data.phone,
         network: data.network,
-        description: `KobicityWiFi ${pkg.name} (${formatDuration(pkg.duration_minutes)})`,
+        description: `KingsNetWifi ${pkg.name} (${formatDuration(pkg.duration_minutes)})`,
         callbackUrl:
           gateway === "paystack"
             ? `${origin}/order/${reference}`
@@ -100,7 +100,7 @@ export const createOrder = createServerFn({ method: "POST" })
       console.error("checkout failed", err);
       await supabaseAdmin.from("orders").update({ status: "failed" }).eq("id", order.id);
       return { ok: false as const, error: err instanceof PaymentConfigurationError
-        ? "JuniPay is not configured correctly. Please contact KobicityWiFi or try again after the payment settings are updated."
+        ? "JuniPay is not configured correctly. Please contact KingsNetWifi or try again after the payment settings are updated."
         : "The payment service did not respond. Please try again." };
     }
   });

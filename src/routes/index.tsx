@@ -20,13 +20,13 @@ const packagesQuery = queryOptions({
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Buy WiFi Vouchers with Mobile Money — KobicityWiFi" },
+      { title: "Buy WiFi Vouchers with Mobile Money — KingsNetWifi" },
       {
         name: "description",
         content:
-          "Pick a KobicityWiFi package — 3 hours, 1 day, 1 week or 28 days — pay with MoMo and get your voucher instantly on screen and by SMS.",
+          "Pick a KingsNetWifi package — 3 hours, 1 day, 1 week or 28 days — pay with MoMo and get your voucher instantly on screen and by SMS.",
       },
-      { property: "og:title", content: "Buy WiFi Vouchers with Mobile Money — KobicityWiFi" },
+      { property: "og:title", content: "Buy WiFi Vouchers with Mobile Money — KingsNetWifi" },
       {
         property: "og:description",
         content: "Choose a package, pay with Mobile Money, get your WiFi code instantly.",

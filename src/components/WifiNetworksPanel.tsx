@@ -85,7 +85,7 @@ export function WifiNetworksPanel() {
             id="wifi-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Kobicity-Zone-1"
+            placeholder="e.g. KingsNet-Zone-1"
             maxLength={100}
           />
         </div>

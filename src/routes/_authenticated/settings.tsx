@@ -19,16 +19,16 @@ import { BrandingPanel } from "@/components/BrandingPanel";
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
-      { title: "Payment & SMS Settings — KobicityWiFi" },
+      { title: "Payment & SMS Settings — KingsNetWifi" },
       {
         name: "description",
         content:
-          "Configure Paystack and JuniPay payments, SMS credentials, voucher packages and expiry reminders for KobicityWiFi.",
+          "Configure Paystack and JuniPay payments, SMS credentials, voucher packages and expiry reminders for KingsNetWifi.",
       },
-      { property: "og:title", content: "Payment & SMS Settings — KobicityWiFi" },
+      { property: "og:title", content: "Payment & SMS Settings — KingsNetWifi" },
       {
         property: "og:description",
-        content: "Manage KobicityWiFi payments, SMS credentials, packages and reminder schedules.",
+        content: "Manage KingsNetWifi payments, SMS credentials, packages and reminder schedules.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

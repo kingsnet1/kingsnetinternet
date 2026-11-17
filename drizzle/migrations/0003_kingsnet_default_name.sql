@@ -1,0 +1,1 @@
+ALTER TABLE public.site_settings ALTER COLUMN site_name SET DEFAULT 'KingsNetWifi';

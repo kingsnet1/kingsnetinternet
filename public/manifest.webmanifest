@@ -1,6 +1,6 @@
 {
-  "name": "KobicityWiFi Manager",
-  "short_name": "Kobicity",
+  "name": "KingsNetWifi Manager",
+  "short_name": "KingsNetWifi",
   "description": "Manage WiFi vouchers, subscribers and SMS delivery.",
   "start_url": "/",
   "scope": "/",

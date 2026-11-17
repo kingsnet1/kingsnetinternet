@@ -11,7 +11,7 @@ export type Branding = {
 };
 
 export const DEFAULT_BRANDING: Branding = {
-  site_name: "KobicityWiFi",
+  site_name: "KingsNetWifi",
   tagline: "Fast WiFi. Pay with MoMo.",
   logo_url: null,
   support_phone: null,

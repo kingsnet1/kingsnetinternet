@@ -116,7 +116,7 @@ export function PaymentSettingsPanel() {
           id="shop-wifi"
           value={values["wifi_name"] ?? ""}
           onChange={(e) => setValues((v) => ({ ...v, wifi_name: e.target.value }))}
-          placeholder={data?.wifi_name ? `Saved: ${data.wifi_name}` : "e.g. Kobicity-WiFi"}
+          placeholder={data?.wifi_name ? `Saved: ${data.wifi_name}` : "e.g. KingsNet-WiFi"}
         />
       </div>
 

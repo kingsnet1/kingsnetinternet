@@ -96,7 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       { name: "theme-color", content: "#0b2c6b" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Kobicity" },
+      { name: "apple-mobile-web-app-title", content: "KingsNetWifi" },
       {
         name: "apple-mobile-web-app-status-bar-style",
         content: "black-translucent",

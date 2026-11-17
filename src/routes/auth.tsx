@@ -13,13 +13,13 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Admin Sign In — KobicityWiFi Manager" },
+      { title: "Admin Sign In — KingsNetWifi Manager" },
       {
         name: "description",
         content:
-          "Secure administrator sign-in for the KobicityWiFi voucher and subscriber management system.",
+          "Secure administrator sign-in for the KingsNetWifi voucher and subscriber management system.",
       },
-      { property: "og:title", content: "Admin Sign In — KobicityWiFi Manager" },
+      { property: "og:title", content: "Admin Sign In — KingsNetWifi Manager" },
       {
         property: "og:description",
         content: "Restricted access. Administrators only.",

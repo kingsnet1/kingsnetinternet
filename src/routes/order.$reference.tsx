@@ -10,10 +10,10 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/order/$reference")({
   head: () => ({
     meta: [
-      { title: "Your WiFi Voucher — KobicityWiFi" },
-      { name: "description", content: "Payment status and your KobicityWiFi voucher code." },
-      { property: "og:title", content: "Your WiFi Voucher — KobicityWiFi" },
-      { property: "og:description", content: "Payment status and your KobicityWiFi voucher code." },
+      { title: "Your WiFi Voucher — KingsNetWifi" },
+      { name: "description", content: "Payment status and your KingsNetWifi voucher code." },
+      { property: "og:title", content: "Your WiFi Voucher — KingsNetWifi" },
+      { property: "og:description", content: "Payment status and your KingsNetWifi voucher code." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

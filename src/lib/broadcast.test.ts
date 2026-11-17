@@ -25,7 +25,7 @@ beforeEach(() => {
   ] as const) {
     rows.push({ id: `subscription-${index}`, customer_id: `customer-${index}`,
       start_date: "2026-10-01", created_at: "2026-10-01T10:00:00Z",
-      expiry_date: expiry, cancelled, voucher_code: `voucher-${index}`, wifi_name: "Kobicity",
+      expiry_date: expiry, cancelled, voucher_code: `voucher-${index}`, wifi_name: "KingsNetWifi",
       customers: { name: `Customer ${index}`, phone: `024000000${index}` } });
   }
   sendSms.mockResolvedValue({ ok: true, provider: "arkesel", response: "sent" });
