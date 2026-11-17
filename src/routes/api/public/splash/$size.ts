@@ -10,8 +10,8 @@ export const Route = createFileRoute("/api/public/splash/$size")({
         const { data } = await supabaseAdmin.from("splash_screens").select("image").eq("size", size).maybeSingle();
         const m = data?.image?.match(/^data:(image\/[a-z]+);base64,(.+)$/);
         if (!m) return new Response(null, { status: 302, headers: { Location: `/splash-${size}.png` } });
-        const bin = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
-        return new Response(bin, { headers: { "Content-Type": m[1], "Cache-Control": "public, max-age=300" } });
+        const bin = Uint8Array.from(atob(m[2] ?? ""), (c) => c.charCodeAt(0));
+        return new Response(bin, { headers: { "Content-Type": m[1] ?? "image/jpeg", "Cache-Control": "public, max-age=300" } });
       },
     },
   },
