@@ -178,10 +178,10 @@ export const savePaymentSettings = createServerFn({ method: "POST" })
       if (v === undefined) continue;
       patch[k] = v === "" ? null : v;
     }
+    // Upsert so the row is created when the table is empty (e.g. after a remix).
     const { error } = await supabaseAdmin
       .from("payment_settings")
-      .update({ ...patch, updated_at: new Date().toISOString() })
-      .eq("id", 1);
+      .upsert({ id: 1, ...patch, updated_at: new Date().toISOString() }, { onConflict: "id" });
     if (error) throw new Error(error.message);
     return { ok: true };
   });

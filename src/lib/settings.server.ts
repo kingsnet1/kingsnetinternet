@@ -114,10 +114,10 @@ export async function writeSmsSettings(patch: Record<string, unknown>) {
     // Empty string means "clear this field"; unchanged fields are simply not sent.
     clean[key] = value === "" ? null : value;
   }
+  // Upsert so the row is created when the table is empty (e.g. after a remix).
   const { error } = await supabaseAdmin
     .from("sms_settings")
-    .update({ ...clean, updated_at: new Date().toISOString() })
-    .eq("id", 1);
+    .upsert({ id: 1, ...clean, updated_at: new Date().toISOString() }, { onConflict: "id" });
   if (error) throw error;
   return { ok: true };
 }
