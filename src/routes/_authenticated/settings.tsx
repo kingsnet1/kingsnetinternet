@@ -221,14 +221,12 @@ function SettingsPage() {
                 );
               })}
             </div>
-            {group === "Nalo (fallback)" && (
-              <Button
-                onClick={saveCredentials}
-                disabled={saving || Object.keys(values).length === 0}
-              >
-                {saving ? "Saving…" : "Save credentials"}
-              </Button>
-            )}
+            <Button
+              onClick={saveCredentials}
+              disabled={saving || Object.keys(values).length === 0}
+            >
+              {saving ? "Saving…" : "Save credentials"}
+            </Button>
           </Card>
         ))}
 
