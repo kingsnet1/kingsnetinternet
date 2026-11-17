@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import logoAsset from "@/assets/kobicity-logo.png.asset.json";
+import logoAsset from "@/assets/kingsnetwifi-logo.png.asset.json";
 import { DEFAULT_BRANDING, getBranding } from "@/lib/branding.functions";
 
 export const brandingQuery = queryOptions({
