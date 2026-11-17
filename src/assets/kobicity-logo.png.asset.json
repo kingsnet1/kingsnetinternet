@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "0a78cc85-34de-4b56-a30d-8bff5c14c23e",
-  "project_id": "ee3d179a-d92f-4ad3-bf88-4f7eafdc4d7d",
-  "url": "/__l5e/assets-v1/0a78cc85-34de-4b56-a30d-8bff5c14c23e/kobicity-logo.png",
-  "r2_key": "a/v1/ee3d179a-d92f-4ad3-bf88-4f7eafdc4d7d/0a78cc85-34de-4b56-a30d-8bff5c14c23e/kobicity-logo.png",
-  "original_filename": "kobicity-logo.png",
-  "size": 860427,
   "content_type": "image/png",
-  "created_at": "2026-08-15T10:39:59Z"
+  "created_at": "2026-08-15T10:39:59Z",
+  "original_filename": "kobicity-logo.png",
+  "project_id": "2a4104a3-ffd4-4216-b77d-0de2d663f819",
+  "r2_key": "a/v1/2a4104a3-ffd4-4216-b77d-0de2d663f819/0a78cc85-34de-4b56-a30d-8bff5c14c23e/kobicity-logo.png",
+  "size": 860427,
+  "url": "/__l5e/assets-v1/0a78cc85-34de-4b56-a30d-8bff5c14c23e/kobicity-logo.png",
+  "version": 1
 }
