@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import logoAsset from "@/assets/kobicity-logo.png.asset.json";
+import { useBranding } from "@/hooks/use-branding";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -81,6 +81,7 @@ async function fetchData() {
 }
 
 function Dashboard() {
+  const brand = useBranding();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -172,12 +173,12 @@ function Dashboard() {
         <aside className="admin-sidebar">
           <div className="flex items-center gap-3 px-5 py-6">
             <img
-              src={logoAsset.url}
-              alt="KobicityWiFi logo"
+              src={brand.logo}
+              alt={`${brand.site_name} logo`}
               className="size-10 shrink-0 rounded-lg bg-card object-contain p-1"
             />
             <div className="min-w-0">
-              <h1 className="font-display text-base font-bold">KobicityWiFi</h1>
+              <h1 className="font-display text-base font-bold">{brand.site_name}</h1>
               <p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
                 Business manager
               </p>

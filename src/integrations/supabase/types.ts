@@ -191,6 +191,36 @@ export type Database = {
         }
         Relationships: []
       }
+      site_settings: {
+        Row: {
+          footer_text: string
+          id: number
+          logo_url: string | null
+          site_name: string
+          support_phone: string | null
+          tagline: string
+          updated_at: string
+        }
+        Insert: {
+          footer_text?: string
+          id?: number
+          logo_url?: string | null
+          site_name?: string
+          support_phone?: string | null
+          tagline?: string
+          updated_at?: string
+        }
+        Update: {
+          footer_text?: string
+          id?: number
+          logo_url?: string | null
+          site_name?: string
+          support_phone?: string | null
+          tagline?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sms_logs: {
         Row: {
           created_at: string

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
-import logoAsset from "@/assets/kobicity-logo.png.asset.json";
+import { useBranding } from "@/hooks/use-branding";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdminUser } from "@/lib/is-admin";
@@ -61,6 +61,7 @@ function AuthPage() {
     }
   }
 
+  const brand = useBranding();
   return (
     <div className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-hero px-4 py-10">
       <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-sidebar-primary/20 blur-3xl" />
@@ -70,12 +71,12 @@ function AuthPage() {
         <div className="mb-8 flex flex-col items-center gap-3 text-center text-sidebar-foreground">
           <span className="flex size-24 items-center justify-center rounded-2xl bg-card p-2 shadow-lg">
             <img
-              src={logoAsset.url}
-              alt="KobicityWiFi Manager logo"
+              src={brand.logo}
+              alt={`${brand.site_name} logo`}
               className="size-full object-contain"
             />
           </span>
-          <h1 className="text-2xl font-semibold">KobicityWiFi Manager</h1>
+          <h1 className="text-2xl font-semibold">{brand.site_name}</h1>
           <p className="text-sm opacity-70">Administrator access only</p>
         </div>
 

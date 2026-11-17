@@ -4,7 +4,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Check, Clock, Loader2, Search, ShieldCheck, Smartphone, Sparkles, Wifi, Zap } from "lucide-react";
 import { toast } from "sonner";
-import logoAsset from "@/assets/kobicity-logo.png.asset.json";
+import { brandingQuery, useBranding } from "@/hooks/use-branding";
 import { createOrder, listPublicPackages } from "@/lib/shop.functions";
 import { formatDuration, formatPrice, NETWORKS } from "@/lib/packages";
 import { Button } from "@/components/ui/button";
@@ -35,12 +35,14 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(packagesQuery),
+  loader: ({ context }) =>
+    Promise.all([context.queryClient.ensureQueryData(packagesQuery), context.queryClient.ensureQueryData(brandingQuery)]),
   component: Shop,
 });
 
 function Shop() {
   const { data } = useSuspenseQuery(packagesQuery);
+  const brand = useBranding();
   const navigate = useNavigate();
   const order = useServerFn(createOrder);
   const [selected, setSelected] = useState<string | null>(null);
@@ -87,9 +89,9 @@ function Shop() {
           <nav className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <span className="flex size-10 items-center justify-center overflow-hidden rounded-xl bg-shop-fg p-1 shadow-glow">
-                <img src={logoAsset.url} alt="KobicityWiFi logo" className="size-full object-contain" />
+                <img src={brand.logo} alt={`${brand.site_name} logo`} className="size-full object-contain" />
               </span>
-              <span className="font-display text-lg font-bold">KobicityWiFi</span>
+              <span className="font-display text-lg font-bold">{brand.site_name}</span>
             </div>
             <Link to="/auth" className="rounded-full border border-shop-fg/15 px-3 py-1 text-xs opacity-70 transition hover:opacity-100">
               Admin
@@ -106,9 +108,7 @@ function Shop() {
                 Hotspot online now
               </p>
               <h1 className="mt-5 font-display text-[2.6rem] font-extrabold leading-[1] tracking-tight sm:text-7xl">
-                Fast WiFi.
-                <br />
-                <span className="text-shimmer">Pay with MoMo.</span>
+                <span className="text-shimmer">{brand.tagline}</span>
               </h1>
               <p className="mt-5 max-w-md text-base opacity-75 sm:text-lg">
                 Pick a bundle, approve the prompt on your phone, and your code pops up instantly — plus a copy by SMS.
@@ -290,7 +290,8 @@ function Shop() {
           </form>
         </section>
 
-        <footer className="pb-4 text-center text-xs opacity-50">© {new Date().getFullYear()} KobicityWiFi · Stay connected</footer>
+        <footer className="pb-4 text-center text-xs opacity-50">© {new Date().getFullYear()} {brand.site_name} · {brand.footer_text}
+          {brand.support_phone && <> · Help: <a href={`tel:${brand.support_phone}`} className="underline">{brand.support_phone}</a></>}</footer>
       </main>
     </div>
   );
