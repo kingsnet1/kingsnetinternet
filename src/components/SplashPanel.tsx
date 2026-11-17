@@ -61,7 +61,7 @@ export function SplashPanel() {
     try {
       const img = await loadImage(src);
       const images = SPLASH_SIZES.map((size) => {
-        const [w, h] = size.split("x").map(Number);
+        const [w = 0, h = 0] = size.split("x").map(Number);
         return { size, image: render(img, w, h, bg, scale) };
       });
       // Send in small batches to keep requests light.
