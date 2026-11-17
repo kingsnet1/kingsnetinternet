@@ -32,7 +32,9 @@ export const Route = createFileRoute("/")({
         content: "Choose a package, pay with Mobile Money, get your WiFi code instantly.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: "https://wifi.kingsnethost.com/og-image.png" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://wifi.kingsnethost.com/og-image.png" },
     ],
   }),
   loader: ({ context }) =>
