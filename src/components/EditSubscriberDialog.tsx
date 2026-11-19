@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePackages } from "@/components/PackagesPanel";
+import { packageDays } from "@/lib/packages";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { addDays, formatDate, type Customer, type Subscription } from "@/lib/subscriptions";
@@ -39,6 +41,32 @@ export function EditSubscriberDialog({
   const [startDate, setStartDate] = useState(subscription.start_date);
   const [duration, setDuration] = useState(String(subscription.duration_days));
   const [saving, setSaving] = useState(false);
+  const { data: pkgs = [] } = usePackages();
+  const [pickPkg, setPickPkg] = useState("");
+  const [pickId, setPickId] = useState("");
+  const [codes, setCodes] = useState<{ id: string; code: string }[]>([]);
+
+  useEffect(() => {
+    setPickId("");
+    if (!pickPkg) return setCodes([]);
+    supabase
+      .from("voucher_stock")
+      .select("id, code")
+      .eq("package_id", pickPkg)
+      .eq("used", false)
+      .order("created_at")
+      .limit(200)
+      .then(({ data }) => setCodes(data ?? []));
+  }, [pickPkg]);
+
+  function pickCode(id: string) {
+    setPickId(id);
+    const c = codes.find((x) => x.id === id);
+    if (c) setVoucher(c.code);
+    const p = pkgs.find((x) => x.id === pickPkg);
+    const d = p ? packageDays(p.duration_minutes) : 0;
+    if (d > 0) setDuration(String(d));
+  }
 
   const days = Number(duration) || subscription.duration_days;
   const expiry = addDays(startDate, days);
@@ -69,9 +97,19 @@ export function EditSubscriberDialog({
           wifi_name: wifiName.trim() || null,
           start_date: startDate,
           duration_days: days,
+          ...(pickId ? { package_id: pickPkg } : {}),
         })
         .eq("id", subscription.id);
       if (subError) throw subError;
+
+      if (pickId) {
+        const { error: stockError } = await supabase
+          .from("voucher_stock")
+          .update({ used: true, subscription_id: subscription.id, assigned_at: new Date().toISOString() })
+          .eq("id", pickId)
+          .eq("used", false);
+        if (stockError) throw stockError;
+      }
 
       toast.success("Subscriber details updated.");
       onOpenChange(false);
@@ -138,6 +176,37 @@ export function EditSubscriberDialog({
                 className="font-mono"
                 autoComplete="off"
               />
+            </div>
+          </div>
+
+          <div className="space-y-2 rounded-lg border border-border p-3">
+            <Label>Assign a new code from stock</Label>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <select
+                aria-label="Plan"
+                value={pickPkg}
+                onChange={(e) => setPickPkg(e.target.value)}
+                className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+              >
+                <option value="">Choose plan…</option>
+                {pkgs.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Voucher code"
+                value={pickId}
+                disabled={!pickPkg}
+                onChange={(e) => pickCode(e.target.value)}
+                className="h-9 rounded-md border border-input bg-background px-2 font-mono text-sm"
+              >
+                <option value="">
+                  {pickPkg ? (codes.length ? `Choose code (${codes.length} left)…` : "No codes left") : "Choose code…"}
+                </option>
+                {codes.map((c) => (
+                  <option key={c.id} value={c.id}>{c.code}</option>
+                ))}
+              </select>
             </div>
           </div>
 
