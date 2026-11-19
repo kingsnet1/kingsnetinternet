@@ -120,7 +120,31 @@ export function PaymentSettingsPanel() {
         />
       </div>
 
-      <Button onClick={() => save(values)} disabled={saving || isPending || !!error || Object.keys(values).length === 0}>
+      <div className="space-y-1.5">
+        <Label htmlFor="fee-percent">Transaction fee (%) added to every payment</Label>
+        <Input
+          id="fee-percent"
+          type="number"
+          min={0}
+          max={100}
+          step="0.5"
+          inputMode="decimal"
+          value={values["fee_percent"] ?? ""}
+          onChange={(e) => setValues((v) => ({ ...v, fee_percent: e.target.value }))}
+          placeholder={data ? `Current: ${data.fee_percent}%` : "10"}
+        />
+      </div>
+
+      <Button onClick={() => {
+        const { fee_percent, ...rest } = values;
+        const patch: Record<string, unknown> = { ...rest };
+        if (fee_percent !== undefined && fee_percent !== "") {
+          const n = Number(fee_percent);
+          if (!Number.isFinite(n) || n < 0 || n > 100) { toast.error("Fee must be between 0 and 100."); return; }
+          patch["fee_percent"] = n;
+        }
+        void save(patch);
+      }} disabled={saving || isPending || !!error || Object.keys(values).length === 0}>
         {saving ? "Saving…" : "Save payment settings"}
       </Button>
 

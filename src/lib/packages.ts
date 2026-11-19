@@ -46,3 +46,8 @@ export function newReference(): string {
   const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
   return `KW${Date.now().toString(36).toUpperCase()}${rand}`;
 }
+
+/** Total a buyer pays: package price plus the percentage transaction fee, rounded to the pesewa. */
+export function withFee(pricePesewas: number, feePercent: number): number {
+  return pricePesewas + Math.round((pricePesewas * Math.max(0, feePercent)) / 100);
+}

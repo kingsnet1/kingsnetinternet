@@ -1,0 +1,1 @@
+ALTER TABLE public.payment_settings ADD COLUMN IF NOT EXISTS fee_percent numeric(5,2) NOT NULL DEFAULT 10 CHECK (fee_percent >= 0 AND fee_percent <= 100);

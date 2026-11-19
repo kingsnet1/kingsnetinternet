@@ -9,6 +9,7 @@ const settings: PaymentSettings = {
   junipay_token: "stale-token",
   junipay_private_key: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
   wifi_name: null,
+  fee_percent: 10,
 };
 
 function assertSignedToken(headers: HeadersInit | undefined) {

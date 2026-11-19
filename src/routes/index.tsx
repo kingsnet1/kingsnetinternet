@@ -6,7 +6,7 @@ import { ArrowRight, Check, Clock, Loader2, Search, ShieldCheck, Smartphone, Spa
 import { toast } from "sonner";
 import { brandingQuery, useBranding } from "@/hooks/use-branding";
 import { createOrder, listPublicPackages } from "@/lib/shop.functions";
-import { formatDuration, formatPrice, NETWORKS } from "@/lib/packages";
+import { formatDuration, formatPrice, NETWORKS, withFee } from "@/lib/packages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -209,8 +209,13 @@ function Shop() {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] opacity-80">Step 2 · Checkout</p>
                   <p className="font-display text-xl font-bold">{pkg.name}</p>
                 </div>
-                <p className="font-display text-3xl font-extrabold">{formatPrice(pkg.price_pesewas)}</p>
+                <p className="font-display text-3xl font-extrabold">{formatPrice(withFee(pkg.price_pesewas, data.feePercent))}</p>
               </div>
+              {data.feePercent > 0 && (
+                <p className="px-5 pt-3 text-xs text-muted-foreground sm:px-6">
+                  {formatPrice(pkg.price_pesewas)} + {data.feePercent}% transaction fee
+                </p>
+              )}
               <div className="space-y-4 p-5 sm:p-6">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
@@ -243,7 +248,7 @@ function Shop() {
                 </div>
                 <Button type="submit" size="lg" className="h-14 w-full rounded-2xl text-base font-bold" disabled={busy || !data.gateway}>
                   {busy ? <Loader2 className="size-5 animate-spin" /> : <Smartphone className="size-5" />}
-                  {data.gateway ? `Pay ${formatPrice(pkg.price_pesewas)} with MoMo` : "Payments coming soon"}
+                  {data.gateway ? `Pay ${formatPrice(withFee(pkg.price_pesewas, data.feePercent))} with MoMo` : "Payments coming soon"}
                 </Button>
                 <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                   <ShieldCheck className="size-3.5" /> Secure payment · voucher sent to this number

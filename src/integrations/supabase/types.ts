@@ -157,6 +157,7 @@ export type Database = {
       }
       payment_settings: {
         Row: {
+          fee_percent: number
           id: number
           junipay_client_id: string | null
           junipay_enabled: boolean
@@ -168,6 +169,7 @@ export type Database = {
           wifi_name: string | null
         }
         Insert: {
+          fee_percent?: number
           id?: number
           junipay_client_id?: string | null
           junipay_enabled?: boolean
@@ -179,6 +181,7 @@ export type Database = {
           wifi_name?: string | null
         }
         Update: {
+          fee_percent?: number
           id?: number
           junipay_client_id?: string | null
           junipay_enabled?: boolean

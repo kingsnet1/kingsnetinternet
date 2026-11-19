@@ -9,6 +9,7 @@ export type PaymentSettings = {
   junipay_token: string | null;
   junipay_private_key: string | null;
   wifi_name: string | null;
+  fee_percent: number;
 };
 
 async function db() {
@@ -26,6 +27,7 @@ export async function readPaymentSettings(): Promise<PaymentSettings> {
     junipay_token: data?.junipay_token || null,
     junipay_private_key: data?.junipay_private_key || null,
     wifi_name: data?.wifi_name || null,
+    fee_percent: data?.fee_percent == null ? 10 : Number(data.fee_percent),
   };
 }
 

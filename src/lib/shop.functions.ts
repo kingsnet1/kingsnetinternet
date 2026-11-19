@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { newReference, formatDuration } from "./packages";
+import { newReference, formatDuration, withFee } from "./packages";
 
 /** Public: active packages with stock availability (no codes exposed). */
 export const listPublicPackages = createServerFn({ method: "GET" }).handler(async () => {
@@ -21,6 +21,7 @@ export const listPublicPackages = createServerFn({ method: "GET" }).handler(asyn
   for (const s of stock ?? []) if (s.package_id) counts.set(s.package_id, (counts.get(s.package_id) ?? 0) + 1);
   return {
     gateway: activeGateway(settings),
+    feePercent: settings.fee_percent,
     packages: (pkgs ?? []).map((p) => ({ ...p, available: (counts.get(p.id) ?? 0) > 0 })),
   };
 });
@@ -57,6 +58,7 @@ export const createOrder = createServerFn({ method: "POST" })
       .eq("used", false);
     if (!count) return { ok: false as const, error: "This package is sold out. Please pick another." };
 
+    const total = withFee(pkg.price_pesewas, settings.fee_percent);
     const reference = newReference();
     const origin = new URL(getRequest().url).origin;
     const { data: order, error } = await supabaseAdmin
@@ -66,7 +68,7 @@ export const createOrder = createServerFn({ method: "POST" })
         package_id: pkg.id,
         package_name: pkg.name,
         duration_minutes: pkg.duration_minutes,
-        amount_pesewas: pkg.price_pesewas,
+        amount_pesewas: total,
         name: data.name,
         phone: data.phone,
         network: data.network,
@@ -81,7 +83,7 @@ export const createOrder = createServerFn({ method: "POST" })
         gateway,
         settings,
         reference,
-        amountPesewas: pkg.price_pesewas,
+        amountPesewas: total,
         phone: data.phone,
         network: data.network,
         description: `KingsNetWifi ${pkg.name} (${formatDuration(pkg.duration_minutes)})`,
@@ -131,6 +133,7 @@ const paymentSettingsSchema = z.object({
   junipay_token: z.string().max(2000).optional(),
   junipay_private_key: z.string().max(4000).optional(),
   wifi_name: z.string().max(80).optional(),
+  fee_percent: z.number().min(0).max(100).optional(),
 });
 
 function mask(v: string | null) {
@@ -158,6 +161,7 @@ export const getPaymentSettings = createServerFn({ method: "GET" })
       junipay_private_key: mask(s.junipay_private_key),
       junipay_configuration_error,
       wifi_name: s.wifi_name,
+      fee_percent: s.fee_percent,
       active: activeGateway(s),
     };
   });
