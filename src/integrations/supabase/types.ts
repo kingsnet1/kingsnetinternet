@@ -25,6 +25,7 @@ export type Database = {
           phone_model: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -67,6 +68,7 @@ export type Database = {
           updated_at: string
           voucher_code: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_pesewas: number
           created_at?: string
@@ -133,6 +135,7 @@ export type Database = {
           sort: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -168,6 +171,7 @@ export type Database = {
           updated_at: string
           wifi_name: string | null
         }
+        ComputedFields: never
         Insert: {
           fee_percent?: number
           id?: number
@@ -204,6 +208,7 @@ export type Database = {
           tagline: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           footer_text?: string
           id?: number
@@ -237,6 +242,7 @@ export type Database = {
           status: string
           subscription_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id?: string | null
@@ -298,6 +304,7 @@ export type Database = {
           updated_at: string
           voucher_template: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_phone?: string | null
           admin_reminder_template?: string
@@ -344,6 +351,7 @@ export type Database = {
           size: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           image: string
           size: string
@@ -371,13 +379,14 @@ export type Database = {
           voucher_code: string
           wifi_name: string | null
         }
+        ComputedFields: never
         Insert: {
           cancelled?: boolean
           created_at?: string
           customer_id: string
           duration_days?: number
           expires_at?: string | null
-          expiry_date?: string | null
+          expiry_date?: never
           id?: string
           package_id?: string | null
           start_date: string
@@ -391,7 +400,7 @@ export type Database = {
           customer_id?: string
           duration_days?: number
           expires_at?: string | null
-          expiry_date?: string | null
+          expiry_date?: never
           id?: string
           package_id?: string | null
           start_date?: string
@@ -423,6 +432,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -448,6 +458,7 @@ export type Database = {
           updated_at: string
           used: boolean
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string | null
           code: string
@@ -493,6 +504,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
