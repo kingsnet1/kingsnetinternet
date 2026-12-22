@@ -5,6 +5,7 @@ import { AlertTriangle, ArrowLeft, Check, Copy, Loader2, Smartphone } from "luci
 import { toast } from "sonner";
 import { checkOrder } from "@/lib/shop.functions";
 import { formatDuration, formatPrice } from "@/lib/packages";
+import { CAPTIVE_PORTAL_URL, copyVoucherAndRedirect } from "@/lib/voucher-redirect";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/order/$reference")({
@@ -31,6 +32,8 @@ function OrderPage() {
   const check = useServerFn(checkOrder);
   const [order, setOrder] = useState<Order | undefined>(undefined);
   const [copied, setCopied] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   useEffect(() => {
     let stop = false;
@@ -52,10 +55,21 @@ function OrderPage() {
   }, [reference, check]);
 
   async function copy(code: string) {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-    toast.success("Voucher copied");
-    setTimeout(() => setCopied(false), 1500);
+    if (copying) return;
+    setCopying(true);
+    setCopyFailed(false);
+    try {
+      await copyVoucherAndRedirect(code, (value) => navigator.clipboard.writeText(value), (url) => {
+        setCopied(true);
+        toast.success("Voucher copied. Opening WiFi login…");
+        window.location.assign(url);
+      });
+    } catch {
+      setCopyFailed(true);
+      toast.error("Could not copy the voucher. Copy the code manually, then open WiFi login below.");
+    } finally {
+      setCopying(false);
+    }
   }
 
   return (
@@ -101,15 +115,28 @@ function OrderPage() {
               </div>
               <button
                 type="button"
+                aria-label="Copy voucher and open WiFi login"
+                disabled={copying}
                 onClick={() => copy(order.voucher!)}
                 className="group w-full rounded-2xl border-2 border-dashed border-primary bg-muted px-4 py-5 transition-colors hover:bg-secondary"
               >
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">Voucher code</p>
                 <p className="mt-1 break-all font-mono text-3xl font-bold tracking-[0.2em]">{order.voucher}</p>
                 <p className="mt-2 inline-flex items-center gap-1 text-xs text-primary">
-                  {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} Tap to copy
+                  {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copying ? "Copying…" : "Tap to copy & connect"}
                 </p>
               </button>
+              <p className="text-xs text-muted-foreground">
+                After copying, you'll be taken to a.com. Paste your voucher there to connect to WiFi.
+              </p>
+              {copyFailed && (
+                <div className="space-y-2 text-sm">
+                  <p role="alert">Copy the voucher above manually before opening WiFi login.</p>
+                  <Button asChild variant="outline">
+                    <a href={CAPTIVE_PORTAL_URL} referrerPolicy="no-referrer">Open WiFi login</a>
+                  </Button>
+                </div>
+              )}
             </div>
           )}
           {order && (
